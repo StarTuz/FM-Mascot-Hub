@@ -8,8 +8,20 @@ End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilat
 - **Southend United FC** (Club ID `714`): **Sammy the Shrimp** — verified in-game in FM27
 - **Southend United Women** (Club ID `2000370335`): **Rocksea the Seal** — verified in-game in FM27
 - **Stade Brestois 29** (Club ID `2061`): **Zef le Pirate** (with double-sided `SB29` flag prop & `FlagWaveLeft`) — verified in-game in FM27
-- **HB Køge** (Club ID `27035536`): **Svanen Svante** (black & sky-blue striped `KØGE·LIV` kit, tall swan neck, splayed 5-feather wing-hands, `MascotBirdWingFlap`) — built & Unity-verified
+- **HB Køge** (Club ID `27035536`): **Svanen Svante** (black & sky-blue striped `KØGE·LIV` kit, tall swan neck, splayed 5-feather wing-hands, `MascotBirdWingFlap`) — verified in-game in FM27
 - **External Community `.glb` Support**: Build, verify, preview, download, and map any community `.glb` directly in the browser or CLI (e.g. `kiwikickers_mascot_kiwi_fm27_zeropose.bundle`).
+
+---
+
+## Requirements
+
+| Component | Required For | Exact Requirement |
+| :--- | :--- | :--- |
+| **Python** | Web Hub (`studio_server.py`) & Binary Verifier (`verify_bundle.py`) | **Python 3.8+** — **standard library only** (zero `pip` packages required; `verify_bundle.py` includes a built-in pure-Python LZ4 decompressor). |
+| **Web Browser** | 3D Mascot Studios & Hub UI | Any modern WebGL browser (Chrome, Firefox, Edge, Brave). Internet access on page load for CDN scripts (Tailwind CSS, Google Fonts, Three.js `r128`). |
+| **Unity Editor** | Compiling `.GLB` → `.bundle` & 4-Angle URP Preview *(optional if only exporting `.GLB`)* | **Unity `6000.0.51f1`** (LTS Archive via Unity Hub, Free/Personal license works) + **Windows Build Support (Mono)** module (for Win64 `DXBC` AssetBundles). URP `17.0.4` and built-in modules resolve automatically from `UnityMascotBuilder/Packages/manifest.json`. |
+| **OS & Shell** | `build_bundle.sh` & `preview_bundle.sh` | **Linux (`bash`, `realpath`, `grep`)** out of the box. For 4-angle GPU preview (`preview_bundle.sh`), an active `$DISPLAY` (X11/Wayland) or `xvfb-run` is required.<br>**Arch / Rolling Linux note**: Unity `6000.0.51f1` links against `libxml2.so.2` — install `libxml2-legacy` (or place `libxml2.so.2` in `UnityMascotBuilder/compat_lib/`; the scripts auto-detect Android NDK's `libxml2.so.2` if installed).<br>**Windows / macOS**: `studio_server.py`, `verify_bundle.py`, and the Unity C# Editor scripts (`BuildMascotBundle.cs`, `PreviewMascotBundle.cs`) are cross-platform; set `UNITY_BIN` & `FM_MASCOT_MOD_DIR` and invoke Unity CLI or **Tools → FMMascotMod** directly. |
+| **Football Manager Mod** | In-Game Spawning & FM27 Mapping Manager *(optional for build-only use)* | **Football Manager 26 or 27** with **BepInEx (IL2CPP)** and **`FMMascotMod` v2.1.0+** (`sortitoutsi.net` resource `78459`). Set `FM_MASCOT_MOD_DIR` if not using the default Steam Linux path. |
 
 ---
 
@@ -241,18 +253,18 @@ python3 verify_bundle.py ./bundles/<name>.bundle
 
 ---
 
-## 9. Current Installed Custom Mappings in FM27
+## 9. Verified Custom Mappings in FM27
 
-Currently active in `~/.steam/steam/steamapps/common/Football Manager 27/BepInEx/plugins/FMMascotMod/mascot_mappings.json` (`57` total entries):
+Verified in-game in Football Manager 27 (`FMMascotMod v2.1.0`):
 - **`714`** — *Southend (Sammy the Shrimp)* → `southend_sammy_the_shrimp_fm27_zeropose.bundle` (`SignaturePoseType: "None"`)
 - **`2000370335`** — *Southend Women (Rocksea the Seal)* → `southend_rocksea_the_seal_fm27_zeropose.bundle` (`SignaturePoseType: "None"`)
 - **`2061`** — *Stade Brestois 29 (Zef le Pirate)* → `brest_zef_le_pirate_fm27_zeropose.bundle` (`SignaturePoseType: "FlagWaveLeft"`, `HasFlagProp: true`)
-
-Ready to install & map from [`bundles/`](./bundles/) via **http://localhost:8765/#mapping-manager**:
 - **`27035536`** — *HB Køge (Svanen Svante)* → `hbkoge_svanen_svante_fm27_zeropose.bundle` (`SignaturePoseType: "MascotBirdWingFlap"`)
+
+Additional community `.glb` verified through the Unity compiler & 4-angle previewer:
 - **`91148598`** — *Kiwi Kickers (Kiwi)* → `kiwikickers_mascot_kiwi_fm27_zeropose.bundle` (`SignaturePoseType: "MascotBirdWingFlap"`)
 
 Verify after launching Football Manager in `BepInEx/LogOutput.log`:
 ```text
-[Info   :FMMascotMod] Loaded 57 mascot mapping(s) from mascot_mappings.json.
+[Info   :FMMascotMod] Loaded 58 mascot mapping(s) from mascot_mappings.json.
 ```

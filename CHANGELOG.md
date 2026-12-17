@@ -7,7 +7,7 @@ Versioning follows [Semantic Versioning](https://semver.org/) (`VERSION` is the 
 ### Complete End-to-End FM27 Mascot Authoring, Unity Compiler & Mapping Suite
 - **Added `Svanen_Svante_FM27.html` (HB Køge • Club ID `27035536`)**:
   - Black & sky-blue vertical striped `KØGE·LIV` kit, diamond HB Køge swan crest, `SVANTE 09` / `SVANER FLYER I FLOK` back, tall seamless swan neck, velvety black mute-swan lore mask, bright orange bill, splayed 5-feather swan wing-hands (`MascotBirdWingFlap`), tail tuft on `Rig_Tail`, and 3-toed webbed orange feet (`MinY = 0.0000m`, `16/16 Rig_*`).
-  - Verified full browser `.GLB` → Unity `6000.0.51f1` Win64 URP `.bundle` (`1.20 MB`) → 4-angle URP preview → Mapping Manager deep-link pipeline (`PASS`, `0` console errors).
+  - Verified full browser `.GLB` → Unity `6000.0.51f1` Win64 URP `.bundle` (`1.20 MB`) → 4-angle URP preview → FM27 Mapping Manager → live in-game FM27 touchline spawn (`PASS`, `0` console errors).
 - **Added FM27 Mascot Mapping Manager (`studio_server.py`, `index.html`, `bundle_bridge.js`)**:
   - New REST endpoints: `GET /api/mappings`, `POST /api/mappings/save`, `POST /api/mappings/delete`, `POST /api/bundles/install`.
   - Authoritative dropdown for all **20 `SignaturePoseType` poses** extracted from `FMMascotMod.dll`, automatic `HasFlagProp` hint for `FlagWave*` poses, `CustomBones` (`CustomPose*`) controls, unmapped `.bundle` quick-pick banner, one-click local `.bundle` copy to `FMMascotMod/Mascots/`, atomic `mascot_mappings.json` writes with automatic `.bak` backup & compact single-line 3-float arrays, searchable mappings table, and **Copy JSON Snippet** for Discord sharing.
