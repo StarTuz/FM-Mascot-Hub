@@ -2,7 +2,7 @@
 
 **Version:** `v1.0.0` (see [`VERSION`](./VERSION) and [`CHANGELOG.md`](./CHANGELOG.md))
 
-End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilation, 4-angle runtime visual verification, and FM27 `mascot_mappings.json` management toolkit built for the Football Manager (`FM26` / `FM27`) **FMMascotMod** BepInEx plugin (`sortitoutsi.net` resource `78459`, by Joni9).
+End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilation, 4-angle runtime visual verification, and FM27 `mascot_mappings.json` management toolkit built for the Football Manager (`FM26` / `FM27`) **[FMMascotMod – Over 50 Living 3D Club Mascots for FM27 & FM26!](https://sortitoutsi.net/content/78459/fmmascotmod-over-50-living-3d-club-mascots)** BepInEx plugin (by Joni9).
 
 ### Built-In 3D Mascot Studios
 - **Southend United FC** (Club ID `714`): **Sammy the Shrimp** — verified in-game in FM27
@@ -21,7 +21,7 @@ End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilat
 | **Web Browser** | 3D Mascot Studios & Hub UI | Any modern WebGL browser (Chrome, Firefox, Edge, Brave). Internet access on page load for CDN scripts (Tailwind CSS, Google Fonts, Three.js `r128`). |
 | **Unity Editor** | Compiling `.GLB` → `.bundle` & 4-Angle URP Preview *(optional if only exporting `.GLB`)* | **Unity `6000.0.51f1`** (LTS Archive via Unity Hub, Free/Personal license works) + **Windows Build Support (Mono)** module (for Win64 `DXBC` AssetBundles). URP `17.0.4` and built-in modules resolve automatically from `UnityMascotBuilder/Packages/manifest.json`. |
 | **OS & Shell** | `build_bundle.sh` & `preview_bundle.sh` | **Linux (`bash`, `realpath`, `grep`)** out of the box. For 4-angle GPU preview (`preview_bundle.sh`), an active `$DISPLAY` (X11/Wayland) or `xvfb-run` is required.<br>**Arch / Rolling Linux note**: Unity `6000.0.51f1` links against `libxml2.so.2` — install `libxml2-legacy` (or place `libxml2.so.2` in `UnityMascotBuilder/compat_lib/`; the scripts auto-detect Android NDK's `libxml2.so.2` if installed).<br>**Windows / macOS**: `studio_server.py`, `verify_bundle.py`, and the Unity C# Editor scripts (`BuildMascotBundle.cs`, `PreviewMascotBundle.cs`) are cross-platform; set `UNITY_BIN` & `FM_MASCOT_MOD_DIR` and invoke Unity CLI or **Tools → FMMascotMod** directly. |
-| **Football Manager Mod** | In-Game Spawning & FM27 Mapping Manager *(optional for build-only use)* | **Football Manager 26 or 27** with **BepInEx (IL2CPP)** and **`FMMascotMod` v2.1.0+** (`sortitoutsi.net` resource `78459`). Set `FM_MASCOT_MOD_DIR` if not using the default Steam Linux path. |
+| **Football Manager Mod** | In-Game Spawning & FM27 Mapping Manager *(optional for build-only use)* | **Football Manager 26 or 27** with **BepInEx (IL2CPP)** and **[FMMascotMod – Over 50 Living 3D Club Mascots for FM27 & FM26!](https://sortitoutsi.net/content/78459/fmmascotmod-over-50-living-3d-club-mascots)** (`v2.1.0+`, by Joni9). Set `FM_MASCOT_MOD_DIR` if not using the default Steam Linux path. |
 
 ---
 
