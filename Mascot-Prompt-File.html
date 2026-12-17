@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CFC Maskottchen "Malik" - High-Def 3D Asset Generator (FM27 Plugin Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & Exporters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070b12;
+            color: #f1f5f9;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .glass-panel {
+            background: rgba(11, 19, 32, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+        .cfc-gradient {
+            background: linear-gradient(135deg, #009fe3 0%, #005b96 100%);
+        }
+        .cfc-border-glow:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.7);
+        }
+        .pose-btn.active {
+            background: linear-gradient(135deg, rgba(0, 159, 227, 0.35) 0%, rgba(0, 91, 150, 0.5) 100%);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+        .plugin-btn.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.32) 0%, rgba(5, 150, 105, 0.48) 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.3);
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- 3D Viewport Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Header Bar -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between px-5 py-3 m-3 rounded-2xl glass-panel pointer-events-auto">
+        <div class="flex items-center gap-3.5">
+            <!-- CFC Shield Mini Icon -->
+            <div class="w-11 h-11 rounded-xl cfc-gradient flex items-center justify-center shadow-lg border border-sky-300/40 font-display font-bold text-lg tracking-wider text-white">
+                CFC
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-display font-bold text-lg md:text-xl tracking-wide text-white uppercase">
+                        CFC Maskottchen <span class="text-sky-400">"Malik"</span> 3D Studio
+                    </h1>
+                    <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full">
+                        FM27 C# Plugin Ready (FMMascotMod.dll)
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400">
+                    Originalgetreues 3D-Modell inkl. 2K Fan-Kutte, FCK/CFC-Patches, klassischer Mähne, feinerer Nase & C#-Rigging-Hierarchie
+                </p>
+            </div>
+        </div>
+
+        <!-- Live Mesh Stats & Quick Camera Buttons -->
+        <div class="flex items-center gap-2 mt-2 sm:mt-0">
+            <div class="hidden xl:flex items-center gap-4 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs mr-2">
+                <div>
+                    <span class="text-slate-400">Vertices:</span>
+                    <span id="stat-verts" class="font-mono font-semibold text-sky-400 ml-1">0</span>
+                </div>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <div>
+                    <span class="text-slate-400">Triangles:</span>
+                    <span id="stat-tris" class="font-mono font-semibold text-amber-400 ml-1">0</span>
+                </div>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <div>
+                    <span class="text-slate-400">Kutten-Tex:</span>
+                    <span class="font-mono font-semibold text-emerald-400 ml-1">2048×2048px</span>
+                </div>
+            </div>
+
+            <button onclick="focusCamera('front')" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-600/60 transition">
+                Vorderansicht
+            </button>
+            <button onclick="focusCamera('back')" class="px-3 py-1.5 rounded-xl bg-sky-950/90 hover:bg-sky-900 text-sky-200 text-xs font-medium border border-sky-500/40 transition">
+                Kutte (Rücken)
+            </button>
+            <button onclick="focusCamera('head')" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-600/60 transition">
+                Kopf & Mähne
+            </button>
+            <button onclick="toggleTextureModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-500/40 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Kutten-Textur (2K)
+            </button>
+        </div>
+    </header>
+
+    <!-- Left Control Sidebar -->
+    <aside class="relative z-10 w-80 md:w-96 max-h-[calc(100vh-105px)] overflow-y-auto ml-3 p-4 rounded-2xl glass-panel pointer-events-auto flex flex-col gap-3.5">
+        
+        <!-- 1. Original-Posen (Basierend auf deinen Referenzfotos) -->
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    1. Original-Posen (Referenzfotos)
+                </h2>
+                <span class="text-[10px] text-slate-400">Statisch + Idle</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="pose-cheer" onclick="setMascotPose('cheer')" class="pose-btn active flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Stadion-Jubel</div>
+                        <div class="text-[10px] text-slate-400">Foto 1 (Arme hoch)</div>
+                    </div>
+                    <span class="text-base">🦁</span>
+                </button>
+
+                <button id="pose-kick" onclick="setMascotPose('kick')" class="pose-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Rasen-Kick</div>
+                        <div class="text-[10px] text-slate-400">Foto 3 (Einlauf)</div>
+                    </div>
+                    <span class="text-base">⚽</span>
+                </button>
+
+                <button id="pose-back" onclick="setMascotPose('back')" class="pose-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Kutten-Blick</div>
+                        <div class="text-[10px] text-slate-400">Foto 2 (Rücken)</div>
+                    </div>
+                    <span class="text-base">🧥</span>
+                </button>
+
+                <button id="pose-tpose" onclick="setMascotPose('tpose')" class="pose-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Zero-Bind-Pose</div>
+                        <div class="text-[10px] text-slate-400">FM27 Nullstellung</div>
+                    </div>
+                    <span class="text-base">🛠️</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Live-Test-Buttons für die neuen C#-Plugin-Animationen (FMMascotMod.dll) -->
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    2. FM27 C#-Plugin Live-Animationen
+                </h2>
+                <span class="text-[10px] text-emerald-300/80 font-mono">FMMascotMod.dll</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+                <button id="pose-walk" onclick="setMascotPose('walk')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Seitenlinien-Marsch</div>
+                        <div class="text-[10px] text-slate-400">Dynamischer Geh-Zyklus an der Seitenlinie entlang</div>
+                    </div>
+                    <span class="text-base">🚶‍♂️</span>
+                </button>
+
+                <button id="pose-goal_jump" onclick="setMascotPose('goal_jump')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Torjubel-Sprung</div>
+                        <div class="text-[10px] text-slate-400">Luftsprung mit hochgerissenen Armen & Beinen</div>
+                    </div>
+                    <span class="text-base">🙌</span>
+                </button>
+
+                <button id="pose-concede_shock" onclick="setMascotPose('concede_shock')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Gegentor-Schock (Hände an Kopf)</div>
+                        <div class="text-[10px] text-slate-400">Tatzen fassen an die Mähne, ungläubiges Kopfschütteln</div>
+                    </div>
+                    <span class="text-base">😱</span>
+                </button>
+
+                <button id="pose-ref_protest" onclick="setMascotPose('ref_protest')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition cfc-border-glow">
+                    <div>
+                        <div class="font-semibold text-slate-100">Schiri-Protest</div>
+                        <div class="text-[10px] text-slate-400">Energisches Reklamieren & Zeigen Richtung Spielfeld</div>
+                    </div>
+                    <span class="text-base">🤬</span>
+                </button>
+            </div>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <!-- 3. Fein-Einstellungen & Stadion-Umgebung -->
+        <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">
+                3. Modell-Details & Stadion-Umgebung
+            </h2>
+
+            <div class="space-y-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                <!-- Idle Breathing / Movement -->
+                <label class="flex items-center justify-between cursor-pointer text-xs">
+                    <span class="text-slate-300 font-medium">Live-Animation / Bewegung aktiv</span>
+                    <input type="checkbox" id="toggle-anim" checked onchange="toggleAnimation(this.checked)" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <!-- Pitch Base -->
+                <label class="flex items-center justify-between cursor-pointer text-xs">
+                    <span class="text-slate-300 font-medium">Stadion-Rasen & CFC-Bande anzeigen</span>
+                    <input type="checkbox" id="toggle-pitch" checked onchange="togglePitch(this.checked)" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <!-- Wireframe -->
+                <label class="flex items-center justify-between cursor-pointer text-xs">
+                    <span class="text-slate-300 font-medium">3D-Wireframe (Polygon-Gitter prüfen)</span>
+                    <input type="checkbox" id="toggle-wire" onchange="toggleWireframe(this.checked)" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <!-- Lighting Preset -->
+                <div class="pt-1">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">Beleuchtung (Stadion an der Gellertstraße):</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setLighting('day')" id="light-day" class="py-1.5 px-2 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] font-semibold">
+                            ☀️ Heimspiel Tag
+                        </button>
+                        <button onclick="setLighting('night')" id="light-night" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-medium">
+                            🏟️ Flutlicht
+                        </button>
+                        <button onclick="setLighting('studio')" id="light-studio" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-medium">
+                            💡 Studio Neutral
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkliste der umgesetzten FM27 & Original-Details -->
+        <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">
+                FM27 C#-Rig & Original-Merkmale
+            </h2>
+            <ul class="text-[11px] text-slate-300 space-y-1 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/90">
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span><b>C#-Plugin Rig:</b> Exakte Benennung (<code class="text-sky-300">CFC_Mascot_Malik</code>, <code class="text-sky-300">Rig_Pelvis</code> bis <code class="text-sky-300">Rig_Tail</code>) für 100% <code class="text-emerald-300">FMMascotMod.dll</code> Kompatibilität.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span><b>Optimierter Löwenkopf:</b> Klassisch modellierte Mähne ohne störende Einzel-Cones + feinere, kleinere Löwennase.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">✓</span>
+                    <span><b>2K Fan-Kutte:</b> Alle Original-Aufnäher („DER FCK“, „CHEMNITZ“-Rocker, „DIE Himmelblauen“, „FOREVER CFC“, Spielkarten, Ultras 1999).</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 4. Export Section for FM27 -->
+        <div class="mt-auto pt-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">
+                4. Direkt-Export für FM27 C#-Plugin / Unity
+            </h2>
+            <div class="grid grid-cols-1 gap-2">
+                <button onclick="exportGLB()" id="btn-export-glb" class="cfc-gradient hover:opacity-95 text-white font-semibold py-2.5 px-3 rounded-xl text-xs shadow-lg flex items-center justify-center gap-2 transition cursor-pointer border border-sky-300/30">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>FM27 Plugin Zero-Pose (.GLB Export)</span>
+                </button>
+                <button onclick="exportOBJ()" id="btn-export-obj" class="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold py-2 px-3 rounded-xl text-xs shadow-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Download .OBJ (Aktuelle Pose)
+                </button>
+            </div>
+            <p id="export-status" class="text-[11px] text-center text-sky-300 mt-1.5 hidden">
+                Exportiere 3D-Modell in sauberer FM27 Zero-Pose...
+            </p>
+        </div>
+    </aside>
+
+    <!-- Bottom Right Controls Hint -->
+    <div class="fixed bottom-4 right-4 z-10 pointer-events-none hidden md:flex items-center gap-3 px-4 py-2 rounded-xl glass-panel text-xs text-slate-300">
+        <span>🖱️ <b>Links:</b> 360° Drehen</span>
+        <span>•</span>
+        <span>🖱️ <b>Rechts:</b> Verschieben</span>
+        <span>•</span>
+        <span>⚙️ <b>Mausrad:</b> Zoomen (bis auf Patch-Details)</span>
+    </div>
+
+    <!-- Modal for High-Res Kutte Texture Inspection & Download -->
+    <div id="texture-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-4xl w-full p-5 border border-sky-500/40 flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-white">High-Resolution Kutten- & Trikot-Texturatlas (2048×2048px)</h3>
+                    <p class="text-xs text-slate-400">Prozedural generierte Original-Aufnäher für das 3D-Mesh (wird beim .GLB Export automatisch eingebettet)</p>
+                </div>
+                <button onclick="toggleTextureModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    ✕
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4 overflow-y-auto p-1">
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex flex-col items-center">
+                    <span class="text-xs font-semibold text-sky-400 mb-2">Kutte Rückseite (Alle CFC / FCK / Ultras Patches)</span>
+                    <img id="preview-kutte-back" class="w-full rounded-lg border border-slate-600 shadow-md" alt="Kutte Back Texture">
+                    <a id="dl-kutte-back" download="CFC_Mascot_Kutte_Back_2K.png" class="mt-2.5 px-3 py-1.5 rounded-lg cfc-gradient text-white text-xs font-semibold cursor-pointer">
+                        Rücken-Textur als PNG speichern
+                    </a>
+                </div>
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex flex-col items-center">
+                    <span class="text-xs font-semibold text-amber-400 mb-2">Kutte Vorderseite (Taschen, Nähte, FCK & CFC Brust-Patches)</span>
+                    <img id="preview-kutte-front" class="w-full rounded-lg border border-slate-600 shadow-md" alt="Kutte Front Texture">
+                    <a id="dl-kutte-front" download="CFC_Mascot_Kutte_Front_2K.png" class="mt-2.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold cursor-pointer">
+                        Front-Textur als PNG speichern
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. PROCEDURAL HIGH-DEFINITION TEXTURE GENERATORS (2048x2048 CANVAS)
+        //    Exakt nach den Originalfotos des Chemnitzer FC Maskottchens!
+        // ============================================================================
+
+        function createDenimBase(ctx, width, height) {
+            // Deep authentic blue denim base
+            ctx.fillStyle = '#1b3b6f';
+            ctx.fillRect(0, 0, width, height);
+
+            // Subtle washed fade in the center
+            const grad = ctx.createRadialGradient(width * 0.5, height * 0.5, 50, width * 0.5, height * 0.5, width * 0.65);
+            grad.addColorStop(0, 'rgba(56, 118, 196, 0.35)');
+            grad.addColorStop(0.6, 'rgba(25, 56, 107, 0.15)');
+            grad.addColorStop(1, 'rgba(10, 24, 52, 0.55)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Diagonal denim twill weave lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+            ctx.lineWidth = 2;
+            for (let i = -height; i < width + height; i += 6) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i - height, height);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+            for (let i = -height + 3; i < width + height; i += 6) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i - height, height);
+                ctx.stroke();
+            }
+        }
+
+        function drawStitchLine(ctx, x1, y1, x2, y2, color = '#d99b38', width = 4) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+            ctx.lineWidth = width + 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash([12, 8]);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Helper: Draw classic Chemnitzer Lion silhouette for crests
+        function drawLionSilhouette(ctx, cx, cy, scale = 1, color = '#0a0a0a') {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = color;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Rampant Saxon/Chemnitz Lion stylization
+            ctx.beginPath();
+            ctx.arc(0, -35, 14, 0, Math.PI * 2); // Head
+            ctx.fill();
+            // Body
+            ctx.beginPath();
+            ctx.moveTo(-6, -24);
+            ctx.quadraticCurveTo(12, 0, 4, 30);
+            ctx.quadraticCurveTo(-10, 32, -14, 15);
+            ctx.quadraticCurveTo(-12, -5, -6, -24);
+            ctx.fill();
+            // Front raised arms
+            ctx.beginPath();
+            ctx.moveTo(-4, -18);
+            ctx.lineTo(-28, -32);
+            ctx.moveTo(-2, -8);
+            ctx.lineTo(-26, -12);
+            // Hind legs
+            ctx.moveTo(2, 24);
+            ctx.lineTo(-20, 46);
+            ctx.moveTo(6, 20);
+            ctx.lineTo(22, 44);
+            // Curved tail
+            ctx.moveTo(6, 18);
+            ctx.bezierCurveTo(32, 10, 34, -25, 16, -34);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Helper: Draw CFC Crest Shield
+        function drawCFCCrest(ctx, cx, cy, size) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const w = size;
+            const h = size * 1.18;
+
+            // Shield clipping path
+            ctx.beginPath();
+            ctx.moveTo(-w / 2, -h / 2);
+            ctx.lineTo(w / 2, -h / 2);
+            ctx.lineTo(w / 2, h * 0.05);
+            ctx.quadraticCurveTo(w * 0.45, h * 0.42, 0, h / 2);
+            ctx.quadraticCurveTo(-w * 0.45, h * 0.42, -w / 2, h * 0.05);
+            ctx.closePath();
+
+            ctx.save();
+            ctx.clip();
+
+            // Top Left: Blue & White vertical stripes
+            const stripeW = (w / 2) / 5;
+            for (let i = 0; i < 5; i++) {
+                ctx.fillStyle = (i % 2 === 0) ? '#009fe3' : '#ffffff';
+                ctx.fillRect(-w / 2 + i * stripeW, -h / 2, stripeW + 1, h * 0.55);
+            }
+
+            // Top Right: Yellow with black Chemnitz lion
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(0, -h / 2, w / 2, h * 0.55);
+            drawLionSilhouette(ctx, w * 0.24, -h * 0.22, size / 180, '#111111');
+
+            // Bottom Left: Sky-blue
+            ctx.fillStyle = '#009fe3';
+            ctx.fillRect(-w / 2, 0, w / 2, h / 2);
+
+            // Bottom Right: Green & White diagonal
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(0, 0, w / 2, h / 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.25);
+            ctx.lineTo(w / 2, -h * 0.05);
+            ctx.lineTo(w / 2, h * 0.15);
+            ctx.lineTo(0, h * 0.45);
+            ctx.closePath();
+            ctx.fill();
+
+            // Center horizontal rounded banner "CFC"
+            ctx.fillStyle = '#009fe3';
+            ctx.strokeStyle = '#111111';
+            ctx.lineWidth = size * 0.03;
+            const bw = w * 0.88;
+            const bh = h * 0.26;
+            ctx.beginPath();
+            ctx.roundRect(-bw / 2, -bh * 0.35, bw, bh, bh * 0.4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.round(size * 0.23)}px 'Inter', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CFC', 0, bh * 0.16);
+
+            ctx.restore();
+
+            // Outer Shield Border
+            ctx.strokeStyle = '#111111';
+            ctx.lineWidth = size * 0.035;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Helper: Draw FCK (FC Karl-Marx-Stadt) Crest Shield
+        function drawFCKCrest(ctx, cx, cy, w, h, rotation = 0) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotation);
+
+            ctx.beginPath();
+            ctx.moveTo(-w / 2, -h / 2);
+            ctx.lineTo(w / 2, -h / 2);
+            ctx.lineTo(w * 0.44, h * 0.15);
+            ctx.quadraticCurveTo(w * 0.3, h * 0.45, 0, h / 2);
+            ctx.quadraticCurveTo(-w * 0.3, h * 0.45, -w * 0.44, h * 0.15);
+            ctx.closePath();
+
+            ctx.save();
+            ctx.clip();
+
+            // Yellow base
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(-w / 2, -h / 2, w, h);
+
+            // Left vertical black stripes
+            ctx.fillStyle = '#111111';
+            const sw = (w * 0.46) / 4;
+            ctx.fillRect(-w / 2 + sw * 0.8, -h * 0.28, sw * 0.85, h * 0.8);
+            ctx.fillRect(-w / 2 + sw * 2.5, -h * 0.28, sw * 0.85, h * 0.8);
+
+            // Right side black lion
+            drawLionSilhouette(ctx, w * 0.22, h * 0.08, w / 160, '#111111');
+
+            // Top header bar (Black / Blue diagonal with "FCK")
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(-w / 2, -h / 2, w, h * 0.24);
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-w / 2, -h * 0.26);
+            ctx.lineTo(w / 2, -h * 0.26);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.round(w * 0.22)}px 'Inter', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FCK', -w * 0.12, -h * 0.38);
+
+            ctx.restore();
+
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            ctx.strokeStyle = '#111111';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Generate 2048x2048 Back of Kutte Texture (Matches Photo 2 & Photo 4 100%)
+        function generateKutteBackTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2048;
+            canvas.height = 2048;
+            const ctx = canvas.getContext('2d');
+
+            createDenimBase(ctx, 2048, 2048);
+
+            // Denim seams on the back
+            drawStitchLine(ctx, 260, 0, 320, 2048);
+            drawStitchLine(ctx, 1788, 0, 1728, 2048);
+            drawStitchLine(ctx, 0, 340, 2048, 340);
+            drawStitchLine(ctx, 0, 1890, 2048, 1890);
+
+            // 1. TOP COLLAR PATCH: "DER FCK" (Dark green/black rectangle with gold text)
+            ctx.save();
+            ctx.fillStyle = '#111827';
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.roundRect(850, 55, 348, 92, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.font = 'bold 48px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('DER FCK', 1024, 103);
+            ctx.restore();
+
+            // Upper Left Shoulder small patch ("SU CHEMNITZ")
+            ctx.save();
+            ctx.translate(520, 130);
+            ctx.rotate(-0.18);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 5;
+            ctx.fillRect(-130, -45, 260, 90);
+            ctx.strokeRect(-130, -45, 260, 90);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 26px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CHEMNITZ', 0, 10);
+            ctx.restore();
+
+            // 2. CURVED TOP ROCKER PATCH: "CHEMNITZ" (Sky blue with double white border)
+            ctx.save();
+            const rCenterX = 1024;
+            const rCenterY = 1280;
+            const rOuter = 1060;
+            const rInner = 845;
+            const startAng = -Math.PI * 0.695;
+            const endAng = -Math.PI * 0.305;
+
+            ctx.beginPath();
+            ctx.arc(rCenterX, rCenterY, rOuter, startAng, endAng);
+            ctx.arc(rCenterX, rCenterY, rInner, endAng, startAng, true);
+            ctx.closePath();
+            ctx.fillStyle = '#0284c7';
+            ctx.fill();
+            ctx.lineWidth = 18;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+
+            // Curved text "CHEMNITZ"
+            const word = "CHEMNITZ";
+            const textRadius = (rOuter + rInner) / 2;
+            const totalAngle = 0.64;
+            const startTextAng = -Math.PI / 2 - totalAngle / 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 10;
+            ctx.font = '900 132px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i < word.length; i++) {
+                const ang = startTextAng + (i / (word.length - 1)) * totalAngle;
+                ctx.save();
+                ctx.translate(rCenterX + Math.cos(ang) * textRadius, rCenterY + Math.sin(ang) * textRadius);
+                ctx.rotate(ang + Math.PI / 2);
+                ctx.strokeText(word[i], 0, 0);
+                ctx.fillText(word[i], 0, 0);
+                ctx.restore();
+            }
+            ctx.restore();
+
+            // 3. LARGE CENTER BACKPATCH: "CHEMNITZER FC e.V. - DIE Himmelblauen"
+            const cx = 1024;
+            const cy = 980;
+            const mainR = 490;
+
+            ctx.save();
+            // Outer white border
+            ctx.beginPath();
+            ctx.arc(cx, cy, mainR, 0, Math.PI * 2);
+            ctx.fillStyle = '#009fe3';
+            ctx.fill();
+            ctx.lineWidth = 26;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.stroke();
+
+            // Inner white ring separating text from center shield
+            ctx.beginPath();
+            ctx.arc(cx, cy, mainR * 0.75, 0, Math.PI * 2);
+            ctx.lineWidth = 12;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // Curved text "CHEMNITZER FC e.V." along top ring
+            const ringText = "CHEMNITZER FC e.V.";
+            const ringRad = mainR * 0.865;
+            const ringSpan = Math.PI * 1.18;
+            const ringStart = -Math.PI / 2 - ringSpan / 2;
+            ctx.font = '900 66px "Inter", sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#082f49';
+            ctx.lineWidth = 8;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < ringText.length; i++) {
+                const a = ringStart + (i / (ringText.length - 1)) * ringSpan;
+                ctx.save();
+                ctx.translate(cx + Math.cos(a) * ringRad, cy + Math.sin(a) * ringRad);
+                ctx.rotate(a + Math.PI / 2);
+                ctx.strokeText(ringText[i], 0, 0);
+                ctx.fillText(ringText[i], 0, 0);
+                ctx.restore();
+            }
+
+            // Center CFC Shield inside circle
+            drawCFCCrest(ctx, cx, cy - 15, 510);
+
+            // "DIE Himmelblauen" script at bottom of circle
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 8;
+            ctx.font = '900 54px "Inter", sans-serif';
+            ctx.strokeText('DIE', cx - 125, cy + 235);
+            ctx.fillText('DIE', cx - 125, cy + 235);
+
+            ctx.font = 'italic bold 66px "Georgia", serif';
+            ctx.fillStyle = '#e0f2fe';
+            ctx.strokeText('Himmelblauen', cx + 15, cy + 310);
+            ctx.fillText('Himmelblauen', cx + 15, cy + 310);
+            ctx.restore();
+
+            // 4. SURROUNDING PATCHES (Exact placement from Photo 2)
+            // 4a. Upper Left Round Patch ("Kutten ... 1966")
+            ctx.save();
+            ctx.translate(360, 620);
+            ctx.beginPath();
+            ctx.arc(0, 0, 145, 0, Math.PI * 2);
+            ctx.fillStyle = '#0284c7';
+            ctx.fill();
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#facc15';
+            ctx.stroke();
+            drawCFCCrest(ctx, 0, 0, 140);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('KUTTEN', 0, -105);
+            ctx.fillText('1966', 0, 120);
+            ctx.restore();
+
+            // 4b. Middle Left Rectangular Green/White Patch
+            ctx.save();
+            ctx.translate(335, 865);
+            ctx.rotate(-0.08);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#15803d';
+            ctx.lineWidth = 8;
+            ctx.fillRect(-115, -55, 230, 110);
+            ctx.strokeRect(-115, -55, 230, 110);
+            ctx.fillStyle = '#166534';
+            ctx.fillRect(-105, -20, 210, 40);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CHEMNITZ', 0, 8);
+            ctx.restore();
+
+            // 4c. Lower Left Large FCK Shield Patch (Yellow & Black)
+            drawFCKCrest(ctx, 330, 1310, 320, 460, -0.06);
+
+            // 4d. Upper Right Round Patch ("ULTRAS CHEMNITZ 1999")
+            ctx.save();
+            ctx.translate(1690, 635);
+            ctx.beginPath();
+            ctx.arc(0, 0, 125, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(0, 0, 75, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ULTRAS', 0, -88);
+            ctx.fillText('1999', 0, 102);
+            ctx.restore();
+
+            // 4e. Lower Center-Left "FOREVER CFC" Sunburst Patch
+            ctx.save();
+            ctx.translate(765, 1615);
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 8;
+            ctx.fillRect(-200, -105, 400, 210);
+            ctx.strokeRect(-200, -105, 400, 210);
+            // Yellow sunburst rays
+            ctx.fillStyle = '#facc15';
+            for (let i = 0; i < 8; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, 20);
+                const a1 = (i / 8) * Math.PI * 2;
+                const a2 = ((i + 0.4) / 8) * Math.PI * 2;
+                ctx.lineTo(Math.cos(a1) * 180, Math.sin(a1) * 90);
+                ctx.lineTo(Math.cos(a2) * 180, Math.sin(a2) * 90);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 6;
+            ctx.font = '900 58px "Impact", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.strokeText('FOREVER', 0, -35);
+            ctx.fillText('FOREVER', 0, -35);
+            drawCFCCrest(ctx, 0, 38, 105);
+            ctx.restore();
+
+            // 4f. Lower Center-Right Playing Cards Fan Patch
+            ctx.save();
+            ctx.translate(1295, 1610);
+            // Draw 4 fanned playing cards
+            for (let c = -1.5; c <= 1.5; c += 1) {
+                ctx.save();
+                ctx.rotate(c * 0.22);
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.roundRect(-55, -95, 110, 160, 10);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = (c % 2 === 0) ? '#dc2626' : '#0284c7';
+                ctx.font = 'bold 34px "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('A', -30, -55);
+                drawCFCCrest(ctx, 0, -10, 55);
+                ctx.restore();
+            }
+            // Banner below cards
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5;
+            ctx.fillRect(-150, 45, 300, 55);
+            ctx.strokeRect(-150, 45, 300, 55);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CHEMNITZER JUNGZ', 0, 80);
+            ctx.restore();
+
+            // 4g. Bottom Waistband Patches ("WIR MACHEN ALLE GEGNER NASS" & "AUFNÄHER")
+            ctx.save();
+            ctx.translate(780, 1815);
+            ctx.fillStyle = '#0369a1';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 6;
+            ctx.fillRect(-195, -60, 390, 120);
+            ctx.strokeRect(-195, -60, 390, 120);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 25px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('WIR MACHEN ALLE', 25, -18);
+            ctx.fillText('GEGNER NASS', 25, 14);
+            ctx.fillStyle = '#facc15';
+            ctx.fillText('CHEMNITZER FC', 0, 46);
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(1280, 1815);
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 6;
+            ctx.fillRect(-195, -60, 390, 120);
+            ctx.strokeRect(-195, -60, 390, 120);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-185, -50, 370, 34);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 26px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('AUFNÄHER', 0, -24);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 26px "Inter", sans-serif';
+            ctx.fillText('HIMMELBLAU', 0, 28);
+            ctx.restore();
+
+            return canvas;
+        }
+
+        // Generate 2048x2048 Front of Kutte Texture (Pockets, Buttons, FCK & CFC Chest Patches)
+        function generateKutteFrontTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2048;
+            canvas.height = 2048;
+            const ctx = canvas.getContext('2d');
+
+            createDenimBase(ctx, 2048, 2048);
+
+            // Vertical seam lines & pocket stitching
+            drawStitchLine(ctx, 180, 0, 180, 2048);
+            drawStitchLine(ctx, 1868, 0, 1868, 2048);
+            drawStitchLine(ctx, 0, 1890, 2048, 1890);
+
+            // Metallic Silver Buttons along inner edges
+            const buttonY = [420, 780, 1140, 1500, 1820];
+            buttonY.forEach(by => {
+                // Left side buttons
+                ctx.beginPath();
+                ctx.arc(110, by, 26, 0, Math.PI * 2);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#475569';
+                ctx.stroke();
+
+                // Right side buttonholes
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(1900, by - 8, 55, 16);
+                drawStitchLine(ctx, 1895, by - 10, 1960, by - 10, '#64748b', 3);
+            });
+
+            // LEFT PANEL (Mascot's Right Chest): Pocket + FCK Crest Patch
+            ctx.save();
+            ctx.translate(560, 880);
+            ctx.fillStyle = 'rgba(15, 32, 68, 0.55)';
+            ctx.fillRect(-230, -220, 460, 460);
+            drawStitchLine(ctx, -230, -220, 230, -220);
+            drawStitchLine(ctx, 230, -220, 230, 240);
+            drawStitchLine(ctx, 230, 240, -230, 240);
+            drawStitchLine(ctx, -230, 240, -230, -220);
+            // Pocket flap
+            ctx.fillStyle = '#1e40af';
+            ctx.beginPath();
+            ctx.moveTo(-235, -220);
+            ctx.lineTo(235, -220);
+            ctx.lineTo(235, -110);
+            ctx.lineTo(0, -45);
+            ctx.lineTo(-235, -110);
+            ctx.closePath();
+            ctx.fill();
+            drawStitchLine(ctx, -235, -110, 0, -45);
+            drawStitchLine(ctx, 0, -45, 235, -110);
+            // Silver button on flap
+            ctx.beginPath();
+            ctx.arc(0, -90, 22, 0, Math.PI * 2);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fill();
+            // FCK Shield on right chest pocket
+            drawFCKCrest(ctx, 0, 85, 220, 280, 0);
+            ctx.restore();
+
+            // RIGHT PANEL (Mascot's Left Chest): Germany flag patch + Pocket + CFC Shield Patch
+            ctx.save();
+            ctx.translate(1488, 880);
+            // Germany Flag with Eagle above pocket (as seen in Photo 1 & 3)
+            ctx.save();
+            ctx.translate(20, -360);
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(-130, -60, 260, 40);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-130, -20, 260, 40);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-130, 20, 260, 40);
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(-130, -60, 260, 120);
+            ctx.restore();
+
+            // Pocket
+            ctx.fillStyle = 'rgba(15, 32, 68, 0.55)';
+            ctx.fillRect(-230, -220, 460, 460);
+            drawStitchLine(ctx, -230, -220, 230, -220);
+            drawStitchLine(ctx, 230, -220, 230, 240);
+            drawStitchLine(ctx, 230, 240, -230, 240);
+            drawStitchLine(ctx, -230, 240, -230, -220);
+            // Pocket flap
+            ctx.fillStyle = '#1e40af';
+            ctx.beginPath();
+            ctx.moveTo(-235, -220);
+            ctx.lineTo(235, -220);
+            ctx.lineTo(235, -110);
+            ctx.lineTo(0, -45);
+            ctx.lineTo(-235, -110);
+            ctx.closePath();
+            ctx.fill();
+            drawStitchLine(ctx, -235, -110, 0, -45);
+            drawStitchLine(ctx, 0, -45, 235, -110);
+            ctx.beginPath();
+            ctx.arc(0, -90, 22, 0, Math.PI * 2);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fill();
+
+            // CFC Crest on left chest pocket
+            drawCFCCrest(ctx, 0, 85, 235);
+            ctx.restore();
+
+            return canvas;
+        }
+
+        // Generate White CFC Shirt Front Texture (Visible under the open Kutte)
+        function generateShirtTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 1024;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, 1024, 1024);
+
+            // Subtle fabric folds
+            const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.5, '#f1f5f9');
+            grad.addColorStop(1, '#e2e8f0');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1024, 1024);
+
+            // Sky-blue upper chest triangle accent (seen in Photo 1 & 3)
+            ctx.fillStyle = '#009fe3';
+            ctx.beginPath();
+            ctx.moveTo(250, 0);
+            ctx.lineTo(774, 0);
+            ctx.lineTo(512, 310);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bold stylized "CFC" chest print with dark outline (visible between open vest flaps)
+            ctx.save();
+            ctx.font = '900 185px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 22;
+            ctx.strokeText('CFC', 512, 430);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('CFC', 512, 430);
+            ctx.restore();
+
+            return canvas;
+        }
+
+        // Generate Soft Plush Fur Bump/Albedo Texture for Lion Skin & Mane
+        function generatePlushFurTexture(baseHex, darkHex, lightHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = baseHex;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Draw 18,000 fine plush hair strokes
+            for (let i = 0; i < 18000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const len = 6 + Math.random() * 14;
+                const ang = Math.PI * 0.5 + (Math.random() - 0.5) * 0.45;
+                ctx.strokeStyle = (i % 2 === 0) ? darkHex : lightHex;
+                ctx.globalAlpha = 0.28;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+                ctx.stroke();
+            }
+            return canvas;
+        }
+
+        // ============================================================================
+        // 2. THREE.JS SCENE, LIGHTING & CAMERA SETUP
+        // ============================================================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070c16);
+        scene.fog = new THREE.FogExp2(0x070c16, 0.032);
+
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.55, 4.3);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(0, 1.18, 0);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.maxPolarAngle = Math.PI * 0.52;
+        controls.minDistance = 0.9;
+        controls.maxDistance = 12;
+
+        // Lighting Setup (Stadion an der Gellertstraße)
+        const ambientLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+        sunLight.position.set(4.5, 8.5, 5.0);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 20;
+        const d = 2.6;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+        rimLight.position.set(-4.5, 4.0, -4.5);
+        scene.add(rimLight);
+
+        const backFillLight = new THREE.DirectionalLight(0xffffff, 0.65);
+        backFillLight.position.set(0, 3.0, -5.0);
+        scene.add(backFillLight);
+
+        // ============================================================================
+        // 3. MATERIALS & HIGH-RES TEXTURE BINDING
+        // ============================================================================
+        const kutteBackCanvas = generateKutteBackTexture();
+        const kutteFrontCanvas = generateKutteFrontTexture();
+        const shirtCanvas = generateShirtTexture();
+        const tanFurCanvas = generatePlushFurTexture('#d6984c', '#a16623', '#f0be78');
+        const maneFurCanvas = generatePlushFurTexture('#7c3a12', '#471d04', '#b86222');
+
+        // Set Modal Previews
+        document.getElementById('preview-kutte-back').src = kutteBackCanvas.toDataURL('image/png');
+        document.getElementById('dl-kutte-back').href = kutteBackCanvas.toDataURL('image/png');
+        document.getElementById('preview-kutte-front').src = kutteFrontCanvas.toDataURL('image/png');
+        document.getElementById('dl-kutte-front').href = kutteFrontCanvas.toDataURL('image/png');
+
+        const texKutteBack = new THREE.CanvasTexture(kutteBackCanvas);
+        texKutteBack.encoding = THREE.sRGBEncoding;
+        texKutteBack.anisotropy = 8;
+
+        const texKutteFront = new THREE.CanvasTexture(kutteFrontCanvas);
+        texKutteFront.encoding = THREE.sRGBEncoding;
+        texKutteFront.anisotropy = 8;
+
+        const texShirt = new THREE.CanvasTexture(shirtCanvas);
+        texShirt.encoding = THREE.sRGBEncoding;
+
+        const texTanFur = new THREE.CanvasTexture(tanFurCanvas);
+        texTanFur.wrapS = texTanFur.wrapT = THREE.RepeatWrapping;
+        texTanFur.repeat.set(3, 3);
+        texTanFur.encoding = THREE.sRGBEncoding;
+
+        const texManeFur = new THREE.CanvasTexture(maneFurCanvas);
+        texManeFur.wrapS = texManeFur.wrapT = THREE.RepeatWrapping;
+        texManeFur.repeat.set(4, 4);
+        texManeFur.encoding = THREE.sRGBEncoding;
+
+        const materials = {
+            tanPlush: new THREE.MeshStandardMaterial({
+                map: texTanFur,
+                bumpMap: texTanFur,
+                bumpScale: 0.015,
+                roughness: 0.88,
+                metalness: 0.02
+            }),
+            lightMuzzlePlush: new THREE.MeshStandardMaterial({
+                color: 0xe8b46e,
+                bumpMap: texTanFur,
+                bumpScale: 0.01,
+                roughness: 0.85
+            }),
+            innerEarPlush: new THREE.MeshStandardMaterial({
+                color: 0x854d1e,
+                roughness: 0.9
+            }),
+            maneBase: new THREE.MeshStandardMaterial({
+                map: texManeFur,
+                bumpMap: texManeFur,
+                bumpScale: 0.03,
+                roughness: 0.92,
+                metalness: 0.02
+            }),
+            maneHighlight: new THREE.MeshStandardMaterial({
+                color: 0xa6531b,
+                map: texManeFur,
+                roughness: 0.9
+            }),
+            velvetBlack: new THREE.MeshStandardMaterial({
+                color: 0x141416,
+                roughness: 0.75,
+                metalness: 0.05
+            }),
+            mouthInside: new THREE.MeshStandardMaterial({
+                color: 0x26080b,
+                roughness: 0.9
+            }),
+            tonguePink: new THREE.MeshStandardMaterial({
+                color: 0xb92b3a,
+                roughness: 0.65
+            }),
+            eyeWhite: new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                roughness: 0.2,
+                metalness: 0.05
+            }),
+            eyePupil: new THREE.MeshStandardMaterial({
+                color: 0x09090b,
+                roughness: 0.1,
+                metalness: 0.1
+            }),
+            kutteBackMat: new THREE.MeshStandardMaterial({
+                map: texKutteBack,
+                bumpMap: texKutteBack,
+                bumpScale: 0.008,
+                roughness: 0.82,
+                metalness: 0.05
+            }),
+            kutteFrontMat: new THREE.MeshStandardMaterial({
+                map: texKutteFront,
+                bumpMap: texKutteFront,
+                bumpScale: 0.008,
+                roughness: 0.82,
+                metalness: 0.05
+            }),
+            denimPlain: new THREE.MeshStandardMaterial({
+                color: 0x1d3f75,
+                roughness: 0.85
+            }),
+            whiteShirt: new THREE.MeshStandardMaterial({
+                map: texShirt,
+                roughness: 0.78
+            }),
+            whiteCloth: new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                roughness: 0.75
+            }),
+            cfcSkyBlue: new THREE.MeshStandardMaterial({
+                color: 0x009fe3,
+                roughness: 0.68
+            }),
+            sneakerBlack: new THREE.MeshStandardMaterial({
+                color: 0x18181b,
+                roughness: 0.55,
+                metalness: 0.08
+            }),
+            sneakerSole: new THREE.MeshStandardMaterial({
+                color: 0x09090b,
+                roughness: 0.85
+            })
+        };
+
+        // ============================================================================
+        // 4. BUILDING THE HIGH-DEFINITION 3D MASCOT ("MALIK") + EXACT C# RIG NAMING
+        // ============================================================================
+        const mascotRoot = new THREE.Group();
+        mascotRoot.name = "CFC_Mascot_Malik";
+        scene.add(mascotRoot);
+
+        // Rigging joints with exact C# Plugin (FMMascotMod.dll) names
+        const rig = {
+            pelvis: new THREE.Group(),
+            torso: new THREE.Group(),
+            headGroup: new THREE.Group(),
+            leftShoulder: new THREE.Group(),
+            leftElbow: new THREE.Group(),
+            leftHand: new THREE.Group(),
+            rightShoulder: new THREE.Group(),
+            rightElbow: new THREE.Group(),
+            rightHand: new THREE.Group(),
+            leftHip: new THREE.Group(),
+            leftKnee: new THREE.Group(),
+            leftAnkle: new THREE.Group(),
+            rightHip: new THREE.Group(),
+            rightKnee: new THREE.Group(),
+            rightAnkle: new THREE.Group(),
+            tailGroup: new THREE.Group()
+        };
+
+        rig.pelvis.name = "Rig_Pelvis";
+        rig.torso.name = "Rig_Torso";
+        rig.headGroup.name = "Rig_Head";
+        rig.leftShoulder.name = "Rig_Shoulder_L";
+        rig.leftElbow.name = "Rig_Elbow_L";
+        rig.leftHand.name = "Rig_Hand_L";
+        rig.rightShoulder.name = "Rig_Shoulder_R";
+        rig.rightElbow.name = "Rig_Elbow_R";
+        rig.rightHand.name = "Rig_Hand_R";
+        rig.leftHip.name = "Rig_Hip_L";
+        rig.leftKnee.name = "Rig_Knee_L";
+        rig.leftAnkle.name = "Rig_Ankle_L";
+        rig.rightHip.name = "Rig_Hip_R";
+        rig.rightKnee.name = "Rig_Knee_R";
+        rig.rightAnkle.name = "Rig_Ankle_R";
+        rig.tailGroup.name = "Rig_Tail";
+
+        rig.pelvis.position.set(0, 0.88, 0);
+        mascotRoot.add(rig.pelvis);
+
+        rig.torso.position.set(0, 0.06, 0);
+        rig.pelvis.add(rig.torso);
+
+        // ----------------------------------------------------------------------------
+        // 4A. TORSO: WHITE CFC SHIRT + ICONIC UNBUTTONED DENIM KUTTE (VEST)
+        // ----------------------------------------------------------------------------
+        function buildTorsoAndKutte() {
+            // White T-Shirt Core
+            const shirtGeo = new THREE.CylinderGeometry(0.285, 0.275, 0.58, 36, 12);
+            // Organic belly & chest shaping
+            const pos = shirtGeo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                let x = pos.getX(i);
+                let y = pos.getY(i);
+                let z = pos.getZ(i);
+                // Slightly wider side-to-side than front-to-back
+                x *= 1.08;
+                z *= 0.88;
+                if (z > 0) {
+                    // Slight mascot belly curve
+                    z += Math.cos(y * 3.5) * 0.03;
+                }
+                pos.setXYZ(i, x, y, z);
+            }
+            shirtGeo.computeVertexNormals();
+            const shirtMesh = new THREE.Mesh(shirtGeo, materials.whiteShirt);
+            shirtMesh.position.set(0, 0.27, 0);
+            shirtMesh.castShadow = true;
+            shirtMesh.receiveShadow = true;
+            rig.torso.add(shirtMesh);
+
+            // Bottom white shirt overhang below the denim Kutte
+            const hemGeo = new THREE.TorusGeometry(0.28, 0.028, 12, 36);
+            hemGeo.scale(1.08, 1.0, 0.88);
+            hemGeo.rotateX(Math.PI / 2);
+            const hemMesh = new THREE.Mesh(hemGeo, materials.whiteCloth);
+            hemMesh.position.set(0, 0.01, 0);
+            rig.torso.add(hemMesh);
+
+            // Sky-Blue Collar Rim under the mane
+            const collarGeo = new THREE.TorusGeometry(0.19, 0.025, 12, 32);
+            collarGeo.rotateX(Math.PI / 2);
+            const collarMesh = new THREE.Mesh(collarGeo, materials.cfcSkyBlue);
+            collarMesh.position.set(0, 0.54, 0.03);
+            rig.torso.add(collarMesh);
+
+            // --- THE DENIM KUTTE (BACK PANEL WITH EXACT UV MAPPING FOR ALL PATCHES) ---
+            const backW = 0.62;
+            const backH = 0.55;
+            const backGeo = new THREE.PlaneGeometry(backW, backH, 36, 36);
+            const bPos = backGeo.attributes.position;
+            const bUV = backGeo.attributes.uv;
+
+            for (let i = 0; i < bPos.count; i++) {
+                const u = bUV.getX(i); // 0 to 1 left to right
+                const v = bUV.getY(i); // 0 to 1 bottom to top
+
+                // Wrap smoothly around the back & sides of the torso cylinder
+                // Angle goes from -108 deg (left side seam) to +108 deg (right side seam) across the back (-Z)
+                const angle = (u - 0.5) * Math.PI * 1.12;
+                let radiusX = 0.322;
+                let radiusZ = 0.268;
+
+                // Taper slightly at shoulders & armhole cutouts
+                let x = Math.sin(angle) * radiusX;
+                let z = -Math.cos(angle) * radiusZ;
+                let y = (v - 0.5) * backH + 0.295;
+
+                // Subtle shoulder curve forward at top
+                if (v > 0.82) {
+                    z += (v - 0.82) * 0.28;
+                }
+
+                bPos.setXYZ(i, x, y, z);
+            }
+            backGeo.computeVertexNormals();
+
+            // Double-sided back panel with thick denim seam border
+            const kutteBackMesh = new THREE.Mesh(backGeo, materials.kutteBackMat);
+            kutteBackMesh.castShadow = true;
+            kutteBackMesh.receiveShadow = true;
+            rig.torso.add(kutteBackMesh);
+
+            // --- THE DENIM KUTTE (OPEN FRONT LEFT & RIGHT FLAPS WITH POCKETS & CRESTS) ---
+            function createFrontKuttePanel(isLeftMascotSide) {
+                const fGeo = new THREE.PlaneGeometry(0.28, 0.53, 24, 28);
+                const fPos = fGeo.attributes.position;
+                const fUV = fGeo.attributes.uv;
+
+                for (let i = 0; i < fPos.count; i++) {
+                    const u = fUV.getX(i);
+                    const v = fUV.getY(i);
+
+                    // Map UVs to either Left half (0..0.48) or Right half (0.52..1.0) of the front texture
+                    if (!isLeftMascotSide) {
+                        // Mascot's Right Chest (Viewer's Left - FCK patch)
+                        fUV.setX(i, u * 0.46);
+                    } else {
+                        // Mascot's Left Chest (Viewer's Right - CFC + Germany patch)
+                        fUV.setX(i, 0.54 + u * 0.46);
+                    }
+
+                    // Wrap across the front chest leaving an open V gap in the middle for the white CFC shirt
+                    let startAng = isLeftMascotSide ? 0.19 : -0.96;
+                    let endAng = isLeftMascotSide ? 0.96 : -0.19;
+                    const ang = startAng + u * (endAng - startAng);
+
+                    // Unbuttoned flare at bottom
+                    const flare = (1.0 - v) * 0.028 * (isLeftMascotSide ? 1 : -1);
+                    const rx = 0.326 + Math.abs(flare);
+                    const rz = 0.272 + (1.0 - v) * 0.018;
+
+                    const x = Math.sin(ang) * rx;
+                    const z = Math.cos(ang) * rz;
+                    const y = (v - 0.5) * 0.53 + 0.29;
+
+                    fPos.setXYZ(i, x, y, z);
+                }
+                fGeo.computeVertexNormals();
+                const mesh = new THREE.Mesh(fGeo, materials.kutteFrontMat);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                return mesh;
+            }
+
+            rig.torso.add(createFrontKuttePanel(false)); // Right chest (FCK patch)
+            rig.torso.add(createFrontKuttePanel(true));  // Left chest (CFC patch)
+
+            // Shoulder straps connecting front and back Kutte panels + Denim Collar
+            [-1, 1].forEach(side => {
+                const strapGeo = new THREE.BoxGeometry(0.12, 0.035, 0.24);
+                const strap = new THREE.Mesh(strapGeo, materials.denimPlain);
+                strap.position.set(side * 0.22, 0.55, 0.0);
+                strap.rotation.z = -side * 0.12;
+                rig.torso.add(strap);
+            });
+        }
+        buildTorsoAndKutte();
+
+        // ----------------------------------------------------------------------------
+        // 4B. HEAD, SCULPTED CLASSIC MANE & EXPRESSIVE LION FACE (SMALLER NOSE)
+        // ----------------------------------------------------------------------------
+        rig.headGroup.position.set(0, 0.89, 0.02);
+        rig.torso.add(rig.headGroup);
+
+        function buildLionHeadAndMane() {
+            // 1. Massive Plush Mane Core (Reddish-Golden Brown) - WITHOUT 3D Cone Tufts
+            const maneCoreGeo = new THREE.SphereGeometry(0.46, 48, 48);
+            const mPos = maneCoreGeo.attributes.position;
+            for (let i = 0; i < mPos.count; i++) {
+                let x = mPos.getX(i);
+                let y = mPos.getY(i);
+                let z = mPos.getZ(i);
+
+                // Slightly wider & fuller around the cheeks and back of head (like Photo 2)
+                x *= 1.08;
+                y *= 1.04;
+                z *= 1.02;
+
+                // Flatten front slightly where the tan face sits
+                if (z > 0.22 && y > -0.22 && y < 0.26 && Math.abs(x) < 0.28) {
+                    z *= 0.78;
+                }
+
+                // Organic wavy fur locks displacement
+                const wave = Math.sin(x * 14) * Math.cos(y * 14) * Math.sin(z * 14) * 0.028;
+                const len = Math.sqrt(x * x + y * y + z * z);
+                mPos.setXYZ(i, x + (x / len) * wave, y + (y / len) * wave, z + (z / len) * wave);
+            }
+            maneCoreGeo.computeVertexNormals();
+            const maneCore = new THREE.Mesh(maneCoreGeo, materials.maneBase);
+            maneCore.position.set(0, 0.05, -0.04);
+            maneCore.castShadow = true;
+            maneCore.receiveShadow = true;
+            rig.headGroup.add(maneCore);
+
+            // Lower Mane Ruff (Resting over the denim Kutte collar & chest)
+            const ruffGeo = new THREE.TorusGeometry(0.28, 0.14, 20, 40);
+            ruffGeo.rotateX(Math.PI / 2 + 0.15);
+            ruffGeo.scale(1.15, 1.0, 1.08);
+            const ruffMesh = new THREE.Mesh(ruffGeo, materials.maneBase);
+            ruffMesh.position.set(0, -0.25, 0.02);
+            ruffMesh.castShadow = true;
+            rig.headGroup.add(ruffMesh);
+
+            // 2. Tan Plush Lion Ears peeking out of the top-left and top-right of the mane
+            [-1, 1].forEach(side => {
+                const earGroup = new THREE.Group();
+                earGroup.position.set(side * 0.33, 0.31, 0.10);
+                earGroup.rotation.set(0.12, side * 0.25, -side * 0.42);
+
+                const outerEarGeo = new THREE.SphereGeometry(0.125, 24, 24);
+                outerEarGeo.scale(1.0, 1.12, 0.52);
+                const outerEar = new THREE.Mesh(outerEarGeo, materials.tanPlush);
+                outerEar.castShadow = true;
+                earGroup.add(outerEar);
+
+                const innerEarGeo = new THREE.SphereGeometry(0.082, 20, 20);
+                innerEarGeo.scale(1.0, 1.08, 0.35);
+                const innerEar = new THREE.Mesh(innerEarGeo, materials.innerEarPlush);
+                innerEar.position.set(0, -0.01, 0.042);
+                earGroup.add(innerEar);
+
+                rig.headGroup.add(earGroup);
+            });
+
+            // 3. Tan Plush Face Base & Forehead
+            const faceBaseGeo = new THREE.SphereGeometry(0.285, 36, 36);
+            faceBaseGeo.scale(1.04, 0.96, 0.78);
+            const faceBase = new THREE.Mesh(faceBaseGeo, materials.tanPlush);
+            faceBase.position.set(0, 0.04, 0.21);
+            faceBase.castShadow = true;
+            rig.headGroup.add(faceBase);
+
+            // Prominent Brow Ridge above eyes
+            const browRidgeGeo = new THREE.SphereGeometry(0.16, 24, 24);
+            browRidgeGeo.scale(1.55, 0.55, 0.75);
+            const browRidge = new THREE.Mesh(browRidgeGeo, materials.tanPlush);
+            browRidge.position.set(0, 0.18, 0.34);
+            rig.headGroup.add(browRidge);
+
+            // 4. Puffy Muzzle / Snout Cheeks (Left & Right rounded pads + Nose Bridge)
+            [-1, 1].forEach(side => {
+                const cheekPadGeo = new THREE.SphereGeometry(0.135, 32, 32);
+                cheekPadGeo.scale(1.12, 0.88, 0.95);
+                const cheekPad = new THREE.Mesh(cheekPadGeo, materials.lightMuzzlePlush);
+                cheekPad.position.set(side * 0.095, -0.025, 0.39);
+                cheekPad.castShadow = true;
+                rig.headGroup.add(cheekPad);
+
+                // Outer smiling cheek fullness
+                const outerCheekGeo = new THREE.SphereGeometry(0.12, 24, 24);
+                outerCheekGeo.scale(1.0, 0.9, 0.8);
+                const outerCheek = new THREE.Mesh(outerCheekGeo, materials.tanPlush);
+                outerCheek.position.set(side * 0.185, -0.01, 0.31);
+                rig.headGroup.add(outerCheek);
+            });
+
+            // Snout bridge connecting forehead to nose
+            const bridgeGeo = new THREE.CylinderGeometry(0.065, 0.11, 0.18, 24);
+            bridgeGeo.scale(1.1, 1.0, 0.8);
+            bridgeGeo.rotateX(0.45);
+            const bridge = new THREE.Mesh(bridgeGeo, materials.tanPlush);
+            bridge.position.set(0, 0.065, 0.41);
+            rig.headGroup.add(bridge);
+
+            // 5. Smaller, Finer Sculpted Velvet Black/Dark-Brown Triangular Lion Nose
+            const noseGeo = new THREE.SphereGeometry(0.052, 28, 28);
+            const nPos = noseGeo.attributes.position;
+            for (let i = 0; i < nPos.count; i++) {
+                let x = nPos.getX(i);
+                let y = nPos.getY(i);
+                let z = nPos.getZ(i);
+                // Finer triangular shape: wider top, narrower bottom tip
+                x *= (1.15 + y * 3.8);
+                y *= 0.62;
+                z *= 0.65;
+                nPos.setXYZ(i, x, y, z);
+            }
+            noseGeo.computeVertexNormals();
+            const noseMesh = new THREE.Mesh(noseGeo, materials.velvetBlack);
+            noseMesh.position.set(0, 0.028, 0.492);
+            rig.headGroup.add(noseMesh);
+
+            // Dark philtrum crease below nose
+            const philtrumGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.06, 8);
+            const philtrum = new THREE.Mesh(philtrumGeo, materials.velvetBlack);
+            philtrum.position.set(0, -0.025, 0.495);
+            rig.headGroup.add(philtrum);
+
+            // 6. Open Friendly Smiling Mouth, Chin, Tongue & Two White Upper Canine Teeth
+            // Lower Jaw / Chin
+            const chinGeo = new THREE.SphereGeometry(0.145, 28, 28);
+            chinGeo.scale(1.18, 0.78, 1.02);
+            const chin = new THREE.Mesh(chinGeo, materials.lightMuzzlePlush);
+            chin.position.set(0, -0.155, 0.34);
+            chin.castShadow = true;
+            rig.headGroup.add(chin);
+
+            // Dark Open Mouth Cavity
+            const mouthCavityGeo = new THREE.SphereGeometry(0.125, 24, 24);
+            mouthCavityGeo.scale(1.18, 0.72, 0.65);
+            const mouthCavity = new THREE.Mesh(mouthCavityGeo, materials.mouthInside);
+            mouthCavity.position.set(0, -0.095, 0.375);
+            rig.headGroup.add(mouthCavity);
+
+            // Pink Plush Tongue inside lower mouth
+            const tongueGeo = new THREE.SphereGeometry(0.075, 20, 20);
+            tongueGeo.scale(1.15, 0.42, 0.95);
+            const tongue = new THREE.Mesh(tongueGeo, materials.tonguePink);
+            tongue.position.set(0, -0.128, 0.395);
+            tongue.rotation.x = 0.2;
+            rig.headGroup.add(tongue);
+
+            // Two Small White Upper Canine Fangs (Distinctive detail in Photo 1, 3 & 4!)
+            [-1, 1].forEach(side => {
+                const toothGeo = new THREE.ConeGeometry(0.017, 0.042, 16);
+                const tooth = new THREE.Mesh(toothGeo, materials.eyeWhite);
+                tooth.position.set(side * 0.072, -0.075, 0.445);
+                tooth.rotation.x = Math.PI + 0.15;
+                tooth.rotation.z = side * 0.12;
+                rig.headGroup.add(tooth);
+            });
+
+            // 7. Expressive Mascot Eyes (Closely set above the snout with white catchlights & arched dark eyebrows)
+            [-1, 1].forEach(side => {
+                const eyeGroup = new THREE.Group();
+                eyeGroup.position.set(side * 0.068, 0.115, 0.405);
+                eyeGroup.rotation.y = side * 0.12;
+                eyeGroup.rotation.x = -0.08;
+
+                // Dark eye rim outline
+                const rimGeo = new THREE.SphereGeometry(0.056, 24, 24);
+                rimGeo.scale(0.88, 1.18, 0.38);
+                const rim = new THREE.Mesh(rimGeo, materials.velvetBlack);
+                eyeGroup.add(rim);
+
+                // White Sclera
+                const scleraGeo = new THREE.SphereGeometry(0.052, 24, 24);
+                scleraGeo.scale(0.86, 1.15, 0.42);
+                const sclera = new THREE.Mesh(scleraGeo, materials.eyeWhite);
+                sclera.position.z = 0.005;
+                eyeGroup.add(sclera);
+
+                // Large Black Oval Pupil
+                const pupilGeo = new THREE.SphereGeometry(0.033, 20, 20);
+                pupilGeo.scale(0.82, 1.15, 0.38);
+                const pupil = new THREE.Mesh(pupilGeo, materials.eyePupil);
+                pupil.position.set(-side * 0.004, -0.002, 0.018);
+                eyeGroup.add(pupil);
+
+                // Crisp White Highlight Catchlight Dot (Top-right of pupil)
+                const catchGeo = new THREE.SphereGeometry(0.01, 12, 12);
+                catchGeo.scale(1.0, 1.2, 0.4);
+                const catchLight = new THREE.Mesh(catchGeo, materials.eyeWhite);
+                catchLight.position.set(-side * 0.004 + 0.009, 0.014, 0.03);
+                eyeGroup.add(catchLight);
+
+                // Arched Dark Brown Eyebrow above eye
+                const browGeo = new THREE.TorusGeometry(0.052, 0.011, 10, 20, Math.PI * 0.65);
+                const brow = new THREE.Mesh(browGeo, materials.velvetBlack);
+                brow.position.set(side * 0.008, 0.058, 0.01);
+                brow.rotation.z = Math.PI * 0.18 - side * 0.18;
+                eyeGroup.add(brow);
+
+                rig.headGroup.add(eyeGroup);
+            });
+        }
+        buildLionHeadAndMane();
+
+        // ----------------------------------------------------------------------------
+        // 4C. ARMS, WHITE T-SHIRT SLEEVES & 4-FINGERED CLAWED LION PAWS
+        // ----------------------------------------------------------------------------
+        function buildArmAndPaw(isLeft) {
+            const side = isLeft ? 1 : -1;
+            const shoulder = isLeft ? rig.leftShoulder : rig.rightShoulder;
+            const elbow = isLeft ? rig.leftElbow : rig.rightElbow;
+            const hand = isLeft ? rig.leftHand : rig.rightHand;
+
+            shoulder.position.set(side * 0.31, 0.49, 0.0);
+            rig.torso.add(shoulder);
+
+            // White T-Shirt Short Sleeve
+            const sleeveGeo = new THREE.CylinderGeometry(0.105, 0.118, 0.23, 24);
+            const sleeve = new THREE.Mesh(sleeveGeo, materials.whiteCloth);
+            sleeve.position.set(0, -0.10, 0);
+            sleeve.castShadow = true;
+            shoulder.add(sleeve);
+
+            // Sleeve cuff ring
+            const cuffGeo = new THREE.TorusGeometry(0.114, 0.014, 10, 24);
+            cuffGeo.rotateX(Math.PI / 2);
+            const cuff = new THREE.Mesh(cuffGeo, materials.whiteCloth);
+            cuff.position.set(0, -0.21, 0);
+            shoulder.add(cuff);
+
+            // Upper Tan Plush Arm inside sleeve
+            const upperArmGeo = new THREE.CylinderGeometry(0.088, 0.082, 0.28, 20);
+            const upperArm = new THREE.Mesh(upperArmGeo, materials.tanPlush);
+            upperArm.position.set(0, -0.15, 0);
+            upperArm.castShadow = true;
+            shoulder.add(upperArm);
+
+            // Elbow Joint
+            elbow.position.set(0, -0.28, 0);
+            shoulder.add(elbow);
+
+            const elbowSphere = new THREE.Mesh(new THREE.SphereGeometry(0.084, 18, 18), materials.tanPlush);
+            elbow.add(elbowSphere);
+
+            // Forearm with realistic plush costume fabric folds (as seen on Photo 1 & 2)
+            const forearmGeo = new THREE.CylinderGeometry(0.084, 0.078, 0.30, 24, 16);
+            const faPos = forearmGeo.attributes.position;
+            for (let i = 0; i < faPos.count; i++) {
+                const y = faPos.getY(i);
+                const wrinkle = 1.0 + Math.sin(y * 55.0) * 0.055;
+                faPos.setX(i, faPos.getX(i) * wrinkle);
+                faPos.setZ(i, faPos.getZ(i) * wrinkle);
+            }
+            forearmGeo.computeVertexNormals();
+            const forearm = new THREE.Mesh(forearmGeo, materials.tanPlush);
+            forearm.position.set(0, -0.15, 0);
+            forearm.castShadow = true;
+            elbow.add(forearm);
+
+            // Wrist & Plush Lion Paw with Black Pads and Claws
+            hand.position.set(0, -0.31, 0);
+            elbow.add(hand);
+
+            const palmGeo = new THREE.SphereGeometry(0.092, 24, 24);
+            palmGeo.scale(1.05, 0.95, 0.58);
+            const palm = new THREE.Mesh(palmGeo, materials.tanPlush);
+            palm.position.set(0, -0.05, 0);
+            palm.castShadow = true;
+            hand.add(palm);
+
+            // Large Black Felt/Leather Metacarpal Paw Pad on Palm (Visible in Photo 1 & 3!)
+            const mainPadGeo = new THREE.SphereGeometry(0.052, 20, 20);
+            mainPadGeo.scale(1.15, 0.95, 0.35);
+            const mainPad = new THREE.Mesh(mainPadGeo, materials.velvetBlack);
+            mainPad.position.set(0, -0.055, 0.048);
+            hand.add(mainPad);
+
+            // 3 Main Plush Fingers + 1 Thumb, each with a Black Digital Pad & Pointed Black Claw
+            const fingerConfigs = [
+                { name: 'index',  x: -side * 0.052, y: -0.125, z: 0.01, rotZ: -side * 0.14, len: 0.095 },
+                { name: 'middle', x: 0.0,           y: -0.135, z: 0.01, rotZ: 0.0,          len: 0.095 },
+                { name: 'ring',   x: side * 0.052,  y: -0.120, z: 0.01, rotZ: side * 0.18,  len: 0.088 },
+                { name: 'thumb',  x: -side * 0.088, y: -0.055, z: 0.025, rotZ: -side * 0.65, len: 0.078 }
+            ];
+
+            hand.userData.fingers = {};
+
+            fingerConfigs.forEach(fc => {
+                const fGroup = new THREE.Group();
+                fGroup.position.set(fc.x, fc.y + 0.03, fc.z);
+                fGroup.rotation.z = fc.rotZ;
+
+                const fMeshGeo = new THREE.CylinderGeometry(0.026, 0.024, fc.len, 16);
+                const fMesh = new THREE.Mesh(fMeshGeo, materials.tanPlush);
+                fMesh.position.y = -fc.len / 2;
+                fMesh.castShadow = true;
+                fGroup.add(fMesh);
+
+                const tipSphere = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 14), materials.tanPlush);
+                tipSphere.position.y = -fc.len;
+                fGroup.add(tipSphere);
+
+                // Black Digital Paw Pad under finger
+                const fPadGeo = new THREE.SphereGeometry(0.019, 12, 12);
+                fPadGeo.scale(0.95, 1.25, 0.45);
+                const fPad = new THREE.Mesh(fPadGeo, materials.velvetBlack);
+                fPad.position.set(0, -fc.len * 0.72, 0.022);
+                fGroup.add(fPad);
+
+                // Pointed Curved Black Claw at tip
+                const clawGeo = new THREE.ConeGeometry(0.013, 0.038, 12);
+                const claw = new THREE.Mesh(clawGeo, materials.velvetBlack);
+                claw.position.set(0, -fc.len - 0.02, 0.008);
+                claw.rotation.x = Math.PI - 0.25;
+                fGroup.add(claw);
+
+                hand.add(fGroup);
+                hand.userData.fingers[fc.name] = fGroup;
+            });
+        }
+        buildArmAndPaw(true);
+        buildArmAndPaw(false);
+
+        // ----------------------------------------------------------------------------
+        // 4D. WHITE FOOTBALL SHORTS, FURRY LEGS, SKY-BLUE LEG WARMERS, TAIL & SNEAKERS
+        // ----------------------------------------------------------------------------
+        function buildPelvisLegsAndTail() {
+            // White Shorts Hip Block
+            const shortsHipGeo = new THREE.CylinderGeometry(0.275, 0.29, 0.22, 32);
+            shortsHipGeo.scale(1.06, 1.0, 0.88);
+            const shortsHip = new THREE.Mesh(shortsHipGeo, materials.whiteCloth);
+            shortsHip.position.set(0, -0.02, 0);
+            shortsHip.castShadow = true;
+            shortsHip.receiveShadow = true;
+            rig.pelvis.add(shortsHip);
+
+            // Long Furry Tan Lion Tail with Bushy Tip (Visible in Photo 2, 3 & 4!)
+            rig.tailGroup.position.set(0, -0.06, -0.22);
+            rig.pelvis.add(rig.tailGroup);
+
+            const tailCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0.02, -0.22, -0.10),
+                new THREE.Vector3(-0.04, -0.45, -0.14),
+                new THREE.Vector3(-0.14, -0.52, -0.05),
+                new THREE.Vector3(-0.20, -0.42, 0.04)
+            ]);
+            const tailTubeGeo = new THREE.TubeGeometry(tailCurve, 32, 0.038, 16, false);
+            const tailMesh = new THREE.Mesh(tailTubeGeo, materials.tanPlush);
+            tailMesh.castShadow = true;
+            rig.tailGroup.add(tailMesh);
+
+            // Bushy Reddish-Brown Tail Tuft at the tip
+            const tuftGroup = new THREE.Group();
+            tuftGroup.position.set(-0.20, -0.42, 0.04);
+            const tailTipGeo = new THREE.SphereGeometry(0.082, 20, 20);
+            tailTipGeo.scale(1.2, 0.95, 0.95);
+            const tailTip = new THREE.Mesh(tailTipGeo, materials.maneBase);
+            tailTip.castShadow = true;
+            tuftGroup.add(tailTip);
+            rig.tailGroup.add(tuftGroup);
+
+            // Left & Right Legs
+            [true, false].forEach(isLeft => {
+                const side = isLeft ? 1 : -1;
+                const hip = isLeft ? rig.leftHip : rig.rightHip;
+                const knee = isLeft ? rig.leftKnee : rig.rightKnee;
+                const ankle = isLeft ? rig.leftAnkle : rig.rightAnkle;
+
+                hip.position.set(side * 0.145, -0.08, 0);
+                rig.pelvis.add(hip);
+
+                // White Football Shorts Leg
+                const shortLegGeo = new THREE.CylinderGeometry(0.142, 0.155, 0.34, 24);
+                const shortLeg = new THREE.Mesh(shortLegGeo, materials.whiteCloth);
+                shortLeg.position.set(0, -0.16, 0);
+                shortLeg.castShadow = true;
+                shortLeg.receiveShadow = true;
+                hip.add(shortLeg);
+
+                // Knee Joint
+                knee.position.set(0, -0.34, 0);
+                hip.add(knee);
+
+                // Tan Plush Lower Leg / Calf
+                const calfGeo = new THREE.CylinderGeometry(0.105, 0.092, 0.36, 24, 12);
+                const cPos = calfGeo.attributes.position;
+                for (let i = 0; i < cPos.count; i++) {
+                    const y = cPos.getY(i);
+                    const w = 1.0 + Math.sin(y * 45) * 0.04;
+                    cPos.setX(i, cPos.getX(i) * w);
+                    cPos.setZ(i, cPos.getZ(i) * w);
+                }
+                calfGeo.computeVertexNormals();
+                const calf = new THREE.Mesh(calfGeo, materials.tanPlush);
+                calf.position.set(0, -0.18, 0);
+                calf.castShadow = true;
+                knee.add(calf);
+
+                // Bright Sky-Blue ("Himmelblau") Scrunched Football Socks / Leg Warmers (Photo 3 & 4!)
+                const warmerGeo = new THREE.CylinderGeometry(0.116, 0.112, 0.21, 28, 20);
+                const wPos = warmerGeo.attributes.position;
+                for (let i = 0; i < wPos.count; i++) {
+                    const y = wPos.getY(i);
+                    // Deep scrunched horizontal fabric folds
+                    const scrunch = 1.0 + Math.sin(y * 95.0) * 0.075;
+                    wPos.setX(i, wPos.getX(i) * scrunch);
+                    wPos.setZ(i, wPos.getZ(i) * scrunch);
+                }
+                warmerGeo.computeVertexNormals();
+                const warmer = new THREE.Mesh(warmerGeo, materials.cfcSkyBlue);
+                warmer.position.set(0, -0.25, 0);
+                warmer.castShadow = true;
+                knee.add(warmer);
+
+                // Ankle & Big Rounded Black Mascot Shoes with White Laces
+                ankle.position.set(0, -0.38, 0);
+                knee.add(ankle);
+
+                const shoeGroup = new THREE.Group();
+                ankle.add(shoeGroup);
+
+                // Rounded Bulbous Black Shoe Upper
+                const shoeUpperGeo = new THREE.SphereGeometry(0.145, 28, 24);
+                shoeUpperGeo.scale(0.95, 0.72, 1.55);
+                const shoeUpper = new THREE.Mesh(shoeUpperGeo, materials.sneakerBlack);
+                shoeUpper.position.set(0, -0.03, 0.065);
+                shoeUpper.castShadow = true;
+                shoeUpper.receiveShadow = true;
+                shoeGroup.add(shoeUpper);
+
+                // Flat Thick Black Outsole (Clearly visible in Photo 3!)
+                const soleShape = new THREE.Shape();
+                soleShape.absellipse(0, 0, 0.142, 0.235, 0, Math.PI * 2, false, 0);
+                const soleExtrude = new THREE.ExtrudeGeometry(soleShape, {
+                    depth: 0.032,
+                    bevelEnabled: true,
+                    bevelThickness: 0.008,
+                    bevelSize: 0.008,
+                    bevelSegments: 4
+                });
+                soleExtrude.rotateX(Math.PI / 2);
+                const soleMesh = new THREE.Mesh(soleExtrude, materials.sneakerSole);
+                soleMesh.position.set(0, -0.095, 0.065);
+                soleMesh.castShadow = true;
+                shoeGroup.add(soleMesh);
+
+                // White Shoelaces on top of the black shoes (Visible in Photo 3 & 4!)
+                for (let l = 0; l < 3; l++) {
+                    const laceGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.11, 10);
+                    laceGeo.rotateZ(Math.PI / 2 + (l % 2 === 0 ? 0.22 : -0.22));
+                    const lace = new THREE.Mesh(laceGeo, materials.whiteCloth);
+                    lace.position.set(0, 0.052 - l * 0.012, 0.08 + l * 0.038);
+                    shoeGroup.add(lace);
+                }
+            });
+        }
+        buildPelvisLegsAndTail();
+
+        // ============================================================================
+        // 5. STADIUM PITCH BASE & GELLERTSTRASSE ADVERTISING BOARD (TOGGLEABLE)
+        // ============================================================================
+        const environmentGroup = new THREE.Group();
+        scene.add(environmentGroup);
+
+        function buildStadiumEnvironment() {
+            // Lush Green Pitch Circle
+            const pitchGeo = new THREE.CylinderGeometry(2.4, 2.45, 0.08, 64);
+            const pitchCanvas = document.createElement('canvas');
+            pitchCanvas.width = 512;
+            pitchCanvas.height = 512;
+            const pCtx = pitchCanvas.getContext('2d');
+            pCtx.fillStyle = '#2d6a1e';
+            pCtx.fillRect(0, 0, 512, 512);
+            // Lawn mower stripes
+            pCtx.fillStyle = '#367d24';
+            for (let i = 0; i < 512; i += 64) {
+                pCtx.fillRect(i, 0, 32, 512);
+            }
+            // White touchline
+            pCtx.fillStyle = 'rgba(255,255,255,0.85)';
+            pCtx.fillRect(0, 420, 512, 12);
+
+            const pitchTex = new THREE.CanvasTexture(pitchCanvas);
+            pitchTex.wrapS = pitchTex.wrapT = THREE.RepeatWrapping;
+            pitchTex.repeat.set(3, 3);
+            pitchTex.encoding = THREE.sRGBEncoding;
+
+            const pitchMat = new THREE.MeshStandardMaterial({
+                map: pitchTex,
+                roughness: 0.9
+            });
+            const pitchMesh = new THREE.Mesh(pitchGeo, pitchMat);
+            pitchMesh.position.y = -0.04;
+            pitchMesh.receiveShadow = true;
+            environmentGroup.add(pitchMesh);
+
+            // Outer Stadium Track Ring
+            const ringGeo = new THREE.RingGeometry(2.4, 2.55, 64);
+            ringGeo.rotateX(-Math.PI / 2);
+            const ringMesh = new THREE.Mesh(ringGeo, materials.cfcSkyBlue);
+            ringMesh.position.y = 0.002;
+            environmentGroup.add(ringMesh);
+        }
+        buildStadiumEnvironment();
+
+        // ============================================================================
+        // 6. POSE SYSTEM & FM27 C#-PLUGIN LIVE ANIMATIONS
+        // ============================================================================
+        let currentPose = 'cheer';
+        let isAnimating = true;
+
+        function setHandPointingGesture(handGroup, mode) {
+            const f = handGroup.userData.fingers;
+            if (!f) return;
+            if (mode === 'point') {
+                // Index finger extended straight ("#1" cheering / protest gesture), middle & ring curled
+                f.index.rotation.x = 0.0;
+                f.middle.rotation.x = 0.95;
+                f.ring.rotation.x = 1.05;
+                f.thumb.rotation.x = 0.45;
+            } else if (mode === 'zero') {
+                // Exact neutral zero bind pose
+                f.index.rotation.x = 0.0;
+                f.middle.rotation.x = 0.0;
+                f.ring.rotation.x = 0.0;
+                f.thumb.rotation.x = 0.0;
+            } else {
+                // Natural relaxed open paw
+                f.index.rotation.x = 0.1;
+                f.middle.rotation.x = 0.1;
+                f.ring.rotation.x = 0.1;
+                f.thumb.rotation.x = 0.1;
+            }
+        }
+
+        // Helper: Reset all Rig_ joints to exact FM27 C#-Plugin Zero Bind Pose
+        function applyZeroBindPose() {
+            rig.pelvis.position.set(0, 0.88, 0);
+            rig.torso.position.set(0, 0.06, 0);
+
+            rig.pelvis.rotation.set(0, 0, 0);
+            rig.torso.rotation.set(0, 0, 0);
+            rig.headGroup.rotation.set(0, 0, 0);
+            rig.leftShoulder.rotation.set(0, 0, 0);
+            rig.leftElbow.rotation.set(0, 0, 0);
+            rig.leftHand.rotation.set(0, 0, 0);
+            rig.rightShoulder.rotation.set(0, 0, 0);
+            rig.rightElbow.rotation.set(0, 0, 0);
+            rig.rightHand.rotation.set(0, 0, 0);
+            rig.leftHip.rotation.set(0, 0, 0);
+            rig.leftKnee.rotation.set(0, 0, 0);
+            rig.leftAnkle.rotation.set(0, 0, 0);
+            rig.rightHip.rotation.set(0, 0, 0);
+            rig.rightKnee.rotation.set(0, 0, 0);
+            rig.rightAnkle.rotation.set(0, 0, 0);
+            rig.tailGroup.rotation.set(0, 0, 0);
+
+            setHandPointingGesture(rig.leftHand, 'zero');
+            setHandPointingGesture(rig.rightHand, 'zero');
+            mascotRoot.updateMatrixWorld(true);
+        }
+
+        function setMascotPose(poseName) {
+            currentPose = poseName;
+            document.querySelectorAll('.pose-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('pose-' + poseName);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            // Reset to clean zero pose first
+            applyZeroBindPose();
+
+            // Enable live animation automatically when selecting one of the 4 C# plugin animations
+            const isPluginAnim = ['walk', 'goal_jump', 'concede_shock', 'ref_protest'].includes(poseName);
+            if (isPluginAnim && !isAnimating) {
+                isAnimating = true;
+                document.getElementById('toggle-anim').checked = true;
+            }
+
+            if (poseName === 'cheer') {
+                // PHOTO 1: Arms raised wide up, index fingers pointing, joyful head tilt
+                rig.torso.rotation.x = -0.06;
+                rig.headGroup.rotation.y = -0.08;
+                rig.headGroup.rotation.z = 0.05;
+
+                rig.leftShoulder.rotation.z = 1.95;
+                rig.leftShoulder.rotation.x = 0.22;
+                rig.leftElbow.rotation.z = 0.25;
+                rig.leftHand.rotation.y = -0.35;
+
+                rig.rightShoulder.rotation.z = -1.95;
+                rig.rightShoulder.rotation.x = 0.22;
+                rig.rightElbow.rotation.z = -0.25;
+                rig.rightHand.rotation.y = 0.35;
+
+                rig.leftHip.rotation.x = -0.18;
+                rig.leftKnee.rotation.x = 0.22;
+                rig.rightHip.rotation.x = 0.08;
+
+                setHandPointingGesture(rig.leftHand, 'point');
+                setHandPointingGesture(rig.rightHand, 'point');
+                focusCamera('front');
+
+            } else if (poseName === 'kick') {
+                // PHOTO 3: Balancing on right leg, left leg kicked high forward showing black sole, arms out for balance
+                rig.pelvis.position.set(0, 0.87, -0.05);
+                rig.torso.rotation.x = -0.14;
+                rig.torso.rotation.z = -0.08;
+                rig.headGroup.rotation.z = 0.14;
+                rig.headGroup.rotation.x = 0.1;
+
+                rig.leftShoulder.rotation.z = 1.18;
+                rig.leftShoulder.rotation.x = 0.25;
+                rig.leftElbow.rotation.x = -0.2;
+
+                rig.rightShoulder.rotation.z = -1.12;
+                rig.rightShoulder.rotation.x = 0.2;
+                rig.rightElbow.rotation.x = -0.2;
+
+                rig.leftHip.rotation.x = -1.32;
+                rig.leftHip.rotation.z = -0.12;
+                rig.leftKnee.rotation.x = 0.22;
+                rig.leftAnkle.rotation.x = -0.35;
+
+                rig.rightHip.rotation.x = -0.08;
+                rig.rightKnee.rotation.x = 0.12;
+
+                setHandPointingGesture(rig.leftHand, 'open');
+                setHandPointingGesture(rig.rightHand, 'open');
+                focusCamera('front');
+
+            } else if (poseName === 'back') {
+                // PHOTO 2: Standing proud looking towards the stands, showcasing the entire Kutte back
+                rig.torso.rotation.x = 0.03;
+                rig.headGroup.rotation.x = -0.06;
+                rig.headGroup.rotation.y = -0.12;
+
+                rig.leftShoulder.rotation.z = 0.24;
+                rig.leftElbow.rotation.x = -0.18;
+                rig.rightShoulder.rotation.z = -0.24;
+                rig.rightElbow.rotation.x = -0.18;
+
+                setHandPointingGesture(rig.leftHand, 'open');
+                setHandPointingGesture(rig.rightHand, 'open');
+                focusCamera('back');
+
+            } else if (poseName === 'tpose') {
+                // Clean Zero-Bind-Pose for FM27 C#-Plugin (Arms straight down along Y, legs straight, soles at Y=0)
+                applyZeroBindPose();
+                focusCamera('front');
+
+            } else if (poseName === 'walk') {
+                // C# Plugin Animation 1: Seitenlinien-Marsch
+                setHandPointingGesture(rig.leftHand, 'open');
+                setHandPointingGesture(rig.rightHand, 'open');
+                focusCamera('front');
+
+            } else if (poseName === 'goal_jump') {
+                // C# Plugin Animation 2: Torjubel-Sprung
+                setHandPointingGesture(rig.leftHand, 'point');
+                setHandPointingGesture(rig.rightHand, 'point');
+                focusCamera('front');
+
+            } else if (poseName === 'concede_shock') {
+                // C# Plugin Animation 3: Gegentor-Schock (Hände an Kopf)
+                rig.torso.rotation.x = 0.16;
+                rig.leftShoulder.rotation.z = 2.08;
+                rig.leftShoulder.rotation.x = -0.25;
+                rig.leftElbow.rotation.z = 1.48;
+                rig.leftHand.rotation.z = 0.25;
+
+                rig.rightShoulder.rotation.z = -2.08;
+                rig.rightShoulder.rotation.x = -0.25;
+                rig.rightElbow.rotation.z = -1.48;
+                rig.rightHand.rotation.z = -0.25;
+
+                rig.leftHip.rotation.x = -0.14;
+                rig.leftKnee.rotation.x = 0.24;
+                rig.rightHip.rotation.x = -0.14;
+                rig.rightKnee.rotation.x = 0.24;
+
+                setHandPointingGesture(rig.leftHand, 'open');
+                setHandPointingGesture(rig.rightHand, 'open');
+                focusCamera('front');
+
+            } else if (poseName === 'ref_protest') {
+                // C# Plugin Animation 4: Schiri-Protest
+                rig.torso.rotation.x = 0.18;
+                rig.torso.rotation.y = -0.15;
+
+                // Right arm pointing/gesturing energetically forward toward pitch
+                rig.rightShoulder.rotation.x = -1.35;
+                rig.rightShoulder.rotation.z = -0.25;
+                rig.rightElbow.rotation.x = -0.25;
+
+                // Left arm raised out in disbelief
+                rig.leftShoulder.rotation.z = 0.95;
+                rig.leftShoulder.rotation.x = -0.65;
+                rig.leftElbow.rotation.x = -0.75;
+
+                setHandPointingGesture(rig.rightHand, 'point');
+                setHandPointingGesture(rig.leftHand, 'open');
+                focusCamera('front');
+            }
+        }
+
+        // Camera smooth transition helper
+        let camTargetPos = new THREE.Vector3(0, 1.55, 4.1);
+        let camLookTarget = new THREE.Vector3(0, 1.18, 0);
+        let isTransitioningCam = false;
+
+        function focusCamera(view) {
+            isTransitioningCam = true;
+            if (view === 'front') {
+                camTargetPos.set(0, 1.48, 3.85);
+                camLookTarget.set(0, 1.15, 0);
+            } else if (view === 'back') {
+                camTargetPos.set(0, 1.45, -2.55);
+                camLookTarget.set(0, 1.22, 0);
+            } else if (view === 'head') {
+                camTargetPos.set(0, 1.82, 1.85);
+                camLookTarget.set(0, 1.72, 0);
+            }
+            setTimeout(() => { isTransitioningCam = false; }, 900);
+        }
+
+        // Initialize with Photo 1 Cheering Pose
+        setMascotPose('cheer');
+
+        // ============================================================================
+        // 7. UI CONTROLS, STATS & EXPORTERS (.GLB ZERO-POSE / .OBJ)
+        // ============================================================================
+        function updateMeshStats() {
+            let verts = 0;
+            let tris = 0;
+            mascotRoot.traverse(obj => {
+                if (obj.isMesh && obj.visible) {
+                    const geom = obj.geometry;
+                    if (geom) {
+                        const count = obj.isInstancedMesh ? obj.count : 1;
+                        if (geom.attributes.position) {
+                            verts += geom.attributes.position.count * count;
+                        }
+                        if (geom.index) {
+                            tris += (geom.index.count / 3) * count;
+                        } else if (geom.attributes.position) {
+                            tris += (geom.attributes.position.count / 3) * count;
+                        }
+                    }
+                }
+            });
+            document.getElementById('stat-verts').textContent = verts.toLocaleString('de-DE');
+            document.getElementById('stat-tris').textContent = Math.round(tris).toLocaleString('de-DE');
+        }
+        updateMeshStats();
+
+        function toggleAnimation(enabled) {
+            isAnimating = enabled;
+            if (!enabled) {
+                setMascotPose(currentPose);
+            }
+        }
+
+        function togglePitch(enabled) {
+            environmentGroup.visible = enabled;
+        }
+
+        function toggleWireframe(enabled) {
+            Object.values(materials).forEach(mat => {
+                mat.wireframe = enabled;
+            });
+        }
+
+        function setLighting(preset) {
+            ['day', 'night', 'studio'].forEach(p => {
+                const btn = document.getElementById('light-' + p);
+                btn.className = "py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-medium";
+            });
+            const active = document.getElementById('light-' + preset);
+            active.className = "py-1.5 px-2 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[11px] font-semibold";
+
+            if (preset === 'day') {
+                scene.background.setHex(0x070c16);
+                ambientLight.intensity = 0.85;
+                sunLight.intensity = 1.35;
+                sunLight.color.setHex(0xfffbeb);
+                rimLight.intensity = 0.75;
+            } else if (preset === 'night') {
+                scene.background.setHex(0x020617);
+                ambientLight.intensity = 0.55;
+                sunLight.intensity = 1.65;
+                sunLight.color.setHex(0xe0f2fe);
+                rimLight.intensity = 1.3;
+            } else if (preset === 'studio') {
+                scene.background.setHex(0x1e293b);
+                ambientLight.intensity = 1.15;
+                sunLight.intensity = 0.95;
+                sunLight.color.setHex(0xffffff);
+                rimLight.intensity = 0.45;
+            }
+        }
+
+        function toggleTextureModal() {
+            const modal = document.getElementById('texture-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // Automatic FM27 Plugin Zero-Pose (.GLB Export) + BumpMap Cleanup
+        function exportGLB() {
+            const status = document.getElementById('export-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Setze FM27 Zero-Pose & bereinige BumpMaps für .GLB Export...';
+
+            // a) Save current pose & animation state
+            const savedPose = currentPose;
+            const savedAnim = isAnimating;
+            isAnimating = false;
+
+            // b) Apply exact Zero-Bind-Pose (Arms along Y, legs straight, soles at Y=0, +Z forward)
+            applyZeroBindPose();
+
+            // c) Temporarily strip bumpMaps so GLTFExporter writes 100% clean Unity texture slots
+            const savedBumpMaps = new Map();
+            Object.values(materials).forEach(mat => {
+                if (mat.bumpMap) {
+                    savedBumpMaps.set(mat, mat.bumpMap);
+                    mat.bumpMap = null;
+                    mat.needsUpdate = true;
+                }
+            });
+
+            setTimeout(() => {
+                const exporter = new THREE.GLTFExporter();
+                exporter.parse(
+                    mascotRoot,
+                    function (result) {
+                        // d) Download binary .GLB
+                        const blob = new Blob([result], { type: 'application/octet-stream' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'CFC_Mascot_Malik_FM27_ZeroPose.glb';
+                        a.click();
+                        URL.revokeObjectURL(url);
+
+                        // e) Restore all bumpMaps & previous pose/animation
+                        savedBumpMaps.forEach((bMap, mat) => {
+                            mat.bumpMap = bMap;
+                            mat.needsUpdate = true;
+                        });
+                        isAnimating = savedAnim;
+                        setMascotPose(savedPose);
+
+                        status.textContent = '✓ CFC_Mascot_Malik_FM27_ZeroPose.glb erfolgreich heruntergeladen!';
+                        setTimeout(() => status.classList.add('hidden'), 4000);
+                    },
+                    { binary: true }
+                );
+            }, 80);
+        }
+
+        // Direct OBJ Exporter
+        function exportOBJ() {
+            const status = document.getElementById('export-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Generiere .OBJ Mesh-Datei...';
+
+            setTimeout(() => {
+                const exporter = new THREE.OBJExporter();
+                const result = exporter.parse(mascotRoot);
+                const blob = new Blob([result], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `CFC_Mascot_Malik_${currentPose}_FM27.obj`;
+                a.click();
+                URL.revokeObjectURL(url);
+                status.textContent = '✓ .OBJ erfolgreich heruntergeladen!';
+                setTimeout(() => status.classList.add('hidden'), 3500);
+            }, 100);
+        }
+
+        // ============================================================================
+        // 8. ANIMATION LOOP (IDLE + 4 LIVE C#-PLUGIN STADIUM ANIMATIONS)
+        // ============================================================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const t = clock.getElapsedTime();
+
+            if (isTransitioningCam) {
+                camera.position.lerp(camTargetPos, 0.08);
+                controls.target.lerp(camLookTarget, 0.08);
+            }
+
+            if (isAnimating) {
+                // Default tail sway
+                rig.tailGroup.rotation.z = Math.sin(t * 3.2) * 0.14;
+                rig.tailGroup.rotation.x = Math.cos(t * 2.1) * 0.06;
+
+                if (currentPose === 'walk') {
+                    // 1. SEITENLINIEN-MARSCH (Dynamic Walk Cycle matching FMMascotMod.dll)
+                    const wSpeed = 5.2;
+                    const phase = t * wSpeed;
+                    const stride = Math.sin(phase);
+                    const oppStride = Math.sin(phase + Math.PI);
+
+                    // Pelvis bounce & subtle sway
+                    rig.pelvis.position.y = 0.88 + Math.abs(Math.cos(phase)) * 0.042;
+                    rig.pelvis.rotation.y = stride * 0.08;
+                    rig.pelvis.rotation.z = Math.cos(phase) * 0.035;
+
+                    // Torso counter-twist & forward march lean
+                    rig.torso.position.y = 0.06;
+                    rig.torso.rotation.x = 0.07 + Math.abs(stride) * 0.03;
+                    rig.torso.rotation.y = -stride * 0.12;
+
+                    // Head cheerful look-around while marching
+                    rig.headGroup.rotation.y = Math.sin(t * 1.8) * 0.18;
+                    rig.headGroup.rotation.z = Math.cos(phase) * 0.05;
+                    rig.headGroup.rotation.x = Math.sin(phase * 2) * 0.04;
+
+                    // Swinging Arms (Opposite to legs)
+                    rig.leftShoulder.rotation.z = 0.18;
+                    rig.leftShoulder.rotation.x = oppStride * 0.55;
+                    rig.leftElbow.rotation.x = -0.35 - Math.max(0, -oppStride) * 0.35;
+
+                    rig.rightShoulder.rotation.z = -0.18;
+                    rig.rightShoulder.rotation.x = stride * 0.55;
+                    rig.rightElbow.rotation.x = -0.35 - Math.max(0, -stride) * 0.35;
+
+                    // Alternating Leg Steps + Knee Lift + Ankle Roll
+                    rig.leftHip.rotation.x = stride * 0.58;
+                    rig.leftKnee.rotation.x = Math.max(0, -stride) * 0.78 + 0.08;
+                    rig.leftAnkle.rotation.x = -stride * 0.25;
+
+                    rig.rightHip.rotation.x = oppStride * 0.58;
+                    rig.rightKnee.rotation.x = Math.max(0, -oppStride) * 0.78 + 0.08;
+                    rig.rightAnkle.rotation.x = -oppStride * 0.25;
+
+                    rig.tailGroup.rotation.z = Math.cos(phase) * 0.28;
+
+                } else if (currentPose === 'goal_jump') {
+                    // 2. TORJUBEL-SPRUNG (Rhythmic Stadium Goal Celebration Jump)
+                    const jPhase = t * 5.6;
+                    const jumpWave = Math.max(0, Math.sin(jPhase)); // 0 on ground, 1 at peak
+                    const crouchWave = Math.max(0, -Math.sin(jPhase)); // 0..1 during landing/takeoff crouch
+
+                    // Vertical jump height
+                    rig.pelvis.position.y = 0.88 + jumpWave * 0.34 - crouchWave * 0.09;
+                    rig.torso.position.y = 0.06;
+                    rig.torso.rotation.x = -jumpWave * 0.14 + crouchWave * 0.12;
+
+                    // Excited head nodding
+                    rig.headGroup.rotation.x = -jumpWave * 0.18 + Math.sin(t * 11.0) * 0.08;
+                    rig.headGroup.rotation.y = Math.sin(t * 2.5) * 0.22;
+
+                    // Arms thrusting high up in the air
+                    const armPump = jumpWave * 0.42 + Math.sin(t * 11.2) * 0.12;
+                    rig.leftShoulder.rotation.z = 1.85 + armPump;
+                    rig.leftShoulder.rotation.x = 0.18;
+                    rig.leftElbow.rotation.z = 0.25;
+
+                    rig.rightShoulder.rotation.z = -1.85 - armPump;
+                    rig.rightShoulder.rotation.x = 0.18;
+                    rig.rightElbow.rotation.z = -0.25;
+
+                    // Legs tuck in the air and bend on crouch
+                    rig.leftHip.rotation.x = -jumpWave * 0.55 - crouchWave * 0.28;
+                    rig.leftKnee.rotation.x = jumpWave * 0.85 + crouchWave * 0.45;
+                    rig.leftAnkle.rotation.x = jumpWave * 0.35;
+
+                    rig.rightHip.rotation.x = -jumpWave * 0.45 - crouchWave * 0.28;
+                    rig.rightKnee.rotation.x = jumpWave * 0.75 + crouchWave * 0.45;
+                    rig.rightAnkle.rotation.x = jumpWave * 0.35;
+
+                    rig.tailGroup.rotation.z = Math.sin(t * 9.0) * 0.35;
+
+                } else if (currentPose === 'concede_shock') {
+                    // 3. GEGENTOR-SCHOCK (Hände an Kopf + ungläubiges Kopfschütteln)
+                    const shake = Math.sin(t * 6.5);
+                    const heavyBreath = Math.sin(t * 3.0);
+
+                    rig.pelvis.position.y = 0.84 + heavyBreath * 0.01;
+                    rig.torso.position.y = 0.05;
+                    rig.torso.rotation.x = 0.20 + heavyBreath * 0.04;
+                    rig.torso.rotation.z = Math.sin(t * 2.2) * 0.04;
+
+                    // Head shaking left & right in disbelief, slightly bowed
+                    rig.headGroup.rotation.x = 0.22 + heavyBreath * 0.04;
+                    rig.headGroup.rotation.y = shake * 0.32;
+                    rig.headGroup.rotation.z = shake * 0.06;
+
+                    // Both paws gripping the sides of the head/mane
+                    rig.leftShoulder.rotation.z = 2.08 + heavyBreath * 0.04;
+                    rig.leftShoulder.rotation.x = -0.28;
+                    rig.leftElbow.rotation.z = 1.48 + Math.sin(t * 6.5) * 0.05;
+
+                    rig.rightShoulder.rotation.z = -2.08 - heavyBreath * 0.04;
+                    rig.rightShoulder.rotation.x = -0.28;
+                    rig.rightElbow.rotation.z = -1.48 - Math.sin(t * 6.5) * 0.05;
+
+                    // Slightly slumped knees
+                    rig.leftHip.rotation.x = -0.18;
+                    rig.leftKnee.rotation.x = 0.32;
+                    rig.rightHip.rotation.x = -0.18;
+                    rig.rightKnee.rotation.x = 0.32;
+
+                    // Drooping slow tail
+                    rig.tailGroup.rotation.z = Math.sin(t * 1.4) * 0.05;
+                    rig.tailGroup.rotation.x = -0.15;
+
+                } else if (currentPose === 'ref_protest') {
+                    // 4. SCHIRI-PROTEST (Energetic Referee Complaint & Pointing)
+                    const beat = Math.sin(t * 8.5);
+                    const subBeat = Math.cos(t * 4.25);
+
+                    rig.pelvis.position.y = 0.87 + Math.abs(beat) * 0.025;
+                    rig.torso.position.y = 0.06;
+                    rig.torso.rotation.x = 0.20 + beat * 0.06;
+                    rig.torso.rotation.y = -0.18 + subBeat * 0.12;
+
+                    // Head nodding & barking indignantly at the referee
+                    rig.headGroup.rotation.x = -0.08 + beat * 0.14;
+                    rig.headGroup.rotation.y = 0.15 + subBeat * 0.18;
+                    rig.headGroup.rotation.z = beat * 0.06;
+
+                    // Right arm chopping/pointing toward the pitch
+                    rig.rightShoulder.rotation.x = -1.35 + beat * 0.32;
+                    rig.rightShoulder.rotation.z = -0.22;
+                    rig.rightElbow.rotation.x = -0.25 + beat * 0.25;
+
+                    // Left arm waving indignantly on the side
+                    rig.leftShoulder.rotation.z = 1.05 - beat * 0.25;
+                    rig.leftShoulder.rotation.x = -0.65 + subBeat * 0.22;
+                    rig.leftElbow.rotation.x = -0.75 + beat * 0.2;
+
+                    // Angry weight shift on legs
+                    rig.leftHip.rotation.x = -0.12 + subBeat * 0.08;
+                    rig.leftKnee.rotation.x = 0.18;
+                    rig.rightHip.rotation.x = 0.06 - subBeat * 0.08;
+                    rig.rightKnee.rotation.x = 0.12;
+
+                    rig.tailGroup.rotation.z = beat * 0.28;
+
+                } else {
+                    // Standard Idle Breathing for Photo Reference Posen
+                    const breath = Math.sin(t * 2.6) * 0.015;
+                    rig.torso.position.y = 0.06 + breath;
+
+                    if (currentPose !== 'tpose') {
+                        rig.headGroup.rotation.y += Math.sin(t * 1.5) * 0.0012;
+                    }
+
+                    if (currentPose === 'cheer') {
+                        rig.leftShoulder.rotation.z = 1.95 + Math.sin(t * 4.0) * 0.07;
+                        rig.rightShoulder.rotation.z = -1.95 - Math.sin(t * 4.0) * 0.07;
+                    } else if (currentPose === 'kick') {
+                        rig.leftHip.rotation.x = -1.32 + Math.sin(t * 3.0) * 0.04;
+                    }
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMMascot Studio Hub — FM27 Custom 3D Mascots, Unity Builder &amp; Mapping Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #060b16; color: #f1f5f9; }
+        .font-display { font-family: 'Chakra Petch', sans-serif; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+</head>
+<body class="min-h-screen p-6 md:p-10">
+    <div class="max-w-7xl mx-auto space-y-8">
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="font-display text-2xl md:text-3xl font-bold text-white uppercase tracking-wide">
+                        FMMascot <span class="text-emerald-400">Studio &amp; Unity Hub</span>
+                    </h1>
+                    <span id="app-version-pill" class="px-2 py-0.5 rounded-full text-[11px] mono font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+                        v1.0.0
+                    </span>
+                </div>
+                <p class="text-sm text-slate-400 mt-1">
+                    Interactive Three.js 3D Mascot Studios • Local Unity 6000.0.51f1 Win64 URP .bundle Compiler • FM27 <span class="mono text-slate-300">mascot_mappings.json</span> Manager
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="#mapping-manager" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/25 transition">
+                    FM27 Mapper ↓
+                </a>
+                <div id="mod-badge" class="px-3 py-1.5 rounded-full text-xs mono bg-slate-900 border border-slate-700 text-slate-300">
+                    Checking FM27 Mod...
+                </div>
+                <div id="server-badge" class="px-3 py-1.5 rounded-full text-xs mono bg-slate-900 border border-slate-700 text-slate-300">
+                    Checking Unity Bridge...
+                </div>
+            </div>
+        </header>
+
+        <!-- Section 1: 3D Mascot Studios -->
+        <section>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">3D Mascot Studios</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="/Sammy_The_Shrimp_FM27.html" class="block p-5 rounded-2xl bg-slate-900/80 border border-blue-500/30 hover:border-yellow-400 transition">
+                    <div class="text-xs mono text-sky-300 mb-1">Southend United FC • ID 714</div>
+                    <div class="font-display text-xl font-bold text-white">🦐 Sammy the Shrimp</div>
+                    <p class="text-xs text-slate-400 mt-2">2026/27 Erreà c2c Navy Kit, D2 Sleeve Patch, Upturned Rostrum &amp; Zero-Pose .GLB / .bundle Exporter.</p>
+                </a>
+                <a href="/Rocksea_The_Seal_FM27.html" class="block p-5 rounded-2xl bg-slate-900/80 border border-blue-500/30 hover:border-yellow-400 transition">
+                    <div class="text-xs mono text-sky-300 mb-1">Southend United Women • ID 2000370335</div>
+                    <div class="font-display text-xl font-bold text-white">🦭 Rocksea the Seal</div>
+                    <p class="text-xs text-slate-400 mt-2">Flush surface-projected eyes, knitted blue/yellow scarf, headband bow, pink trainers &amp; .bundle Exporter.</p>
+                </a>
+                <a href="/Zef_Le_Pirate_FM27.html" class="block p-5 rounded-2xl bg-slate-900/80 border border-red-500/35 hover:border-red-400 transition">
+                    <div class="text-xs mono text-red-300 mb-1">Stade Brestois 29 • ID 2061</div>
+                    <div class="font-display text-xl font-bold text-white">🏴‍☠️ Zef le Pirate</div>
+                    <p class="text-xs text-slate-400 mt-2">Breton marinière, over-the-bandana chunky braids, two-sided SB29 flag (FlagWaveLeft) &amp; .bundle Exporter.</p>
+                </a>
+                <a href="/Svanen_Svante_FM27.html" class="block p-5 rounded-2xl bg-slate-900/80 border border-sky-500/35 hover:border-orange-400 transition">
+                    <div class="text-xs mono text-sky-300 mb-1">HB Køge • ID 27035536</div>
+                    <div class="font-display text-xl font-bold text-white">🦢 Svanen Svante</div>
+                    <p class="text-xs text-slate-400 mt-2">Black &amp; blue striped KØGE·LIV kit, tall swan neck, black lore mask, splayed 5-feather wings (MascotBirdWingFlap) &amp; webbed feet.</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Section 2: Compiled Unity .bundle Library -->
+        <section>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Compiled Unity .bundle Library</h2>
+                <div class="flex items-center gap-2">
+                    <span id="hub-build-status" class="text-xs mono text-emerald-300 hidden"></span>
+                    <label class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold cursor-pointer">
+                        Build External .glb → .bundle...
+                        <input id="hub-glb-input" type="file" accept=".glb" class="hidden" onchange="buildExternalGlb(this)" />
+                    </label>
+                    <button onclick="refreshAll()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Refresh</button>
+                </div>
+            </div>
+            <div id="bundles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Section 3: FM27 Mascot Mapping Manager -->
+        <section id="mapping-manager" class="pt-4 border-t border-slate-800 space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">FM27 Mascot Mapping Manager</h2>
+                    <p id="mod-path-subtitle" class="text-xs mono text-slate-400 mt-1">Loading FMMascotMod/mascot_mappings.json...</p>
+                </div>
+                <div id="mapping-stats" class="flex flex-wrap items-center gap-2 text-xs mono"></div>
+            </div>
+
+            <!-- Unmapped Bundles Quick-Pick Strip (Replaces CLI MASCOTMAPPING.py) -->
+            <div id="unmapped-banner" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-400/35 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                        ⚡ Unmapped .bundle Files Ready to Map
+                    </div>
+                    <span class="text-[11px] text-amber-200/80">Click any bundle below to pre-fill the mapper form</span>
+                </div>
+                <div id="unmapped-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Add / Edit Mapping Form + Live JSON Snippet -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <form id="mapping-form" onsubmit="saveMappingForm(event)" class="lg:col-span-8 p-5 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span id="form-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                                New Mapping
+                            </span>
+                            <h3 id="form-title" class="font-display font-bold text-base text-white">Add Mascot to FM27</h3>
+                        </div>
+                        <button type="button" id="btn-cancel-edit" onclick="resetMappingForm()" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer">
+                            Cancel Edit
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- BundleFile selector -->
+                        <div class="md:col-span-2 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="mf-bundle-select" class="text-xs font-semibold text-slate-300">BundleFile (.bundle)</label>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+                                    <input type="checkbox" id="mf-custom-bundle-toggle" onchange="toggleCustomBundleInput()" class="rounded bg-slate-800 border-slate-600 text-emerald-500">
+                                    <span>Type custom filename</span>
+                                </label>
+                            </div>
+                            <select id="mf-bundle-select" onchange="onBundleSelectChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs mono text-slate-100 focus:outline-none focus:border-emerald-400"></select>
+                            <input id="mf-bundle-custom" type="text" placeholder="my_club_mascot_fm27_zeropose.bundle" oninput="updateJsonPreview()" class="hidden w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs mono text-slate-100 focus:outline-none focus:border-emerald-400" />
+                            <div id="mf-install-row" class="hidden pt-1 flex items-center justify-between gap-2 text-xs">
+                                <label class="inline-flex items-center gap-2 text-emerald-300 cursor-pointer select-none">
+                                    <input type="checkbox" id="mf-install-local" class="rounded bg-slate-800 border-emerald-500/60 text-emerald-500">
+                                    <span id="mf-install-label">Copy local compiled .bundle into FM27 Mascots/ folder on save</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- TeamName -->
+                        <div class="md:col-span-2 space-y-1">
+                            <label for="mf-team-name" class="text-xs font-semibold text-slate-300">TeamName (Club &amp; Mascot Name)</label>
+                            <input id="mf-team-name" type="text" required placeholder="e.g. Kiwi Kickers (Kiwi) or Southend United Women (Rocksea the Seal)" oninput="updateJsonPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-400" />
+                        </div>
+
+                        <!-- TeamId & StadiumId -->
+                        <div class="space-y-1">
+                            <label for="mf-team-id" class="text-xs font-semibold text-slate-300">TeamId <span class="text-slate-500 font-normal">(0 if StadiumId-only)</span></label>
+                            <input id="mf-team-id" type="number" step="1" value="0" oninput="updateJsonPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs mono text-slate-100 focus:outline-none focus:border-emerald-400" />
+                        </div>
+                        <div class="space-y-1">
+                            <label for="mf-stadium-id" class="text-xs font-semibold text-slate-300">StadiumId <span class="text-slate-500 font-normal">(0 if TeamId-only)</span></label>
+                            <input id="mf-stadium-id" type="number" step="1" value="0" oninput="updateJsonPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs mono text-slate-100 focus:outline-none focus:border-emerald-400" />
+                        </div>
+
+                        <!-- SignaturePoseType -->
+                        <div class="md:col-span-2 space-y-1.5">
+                            <label for="mf-pose" class="text-xs font-semibold text-slate-300">
+                                SignaturePoseType <span class="text-emerald-400 font-normal">(All 20 FMMascotMod.dll Poses)</span>
+                            </label>
+                            <select id="mf-pose" onchange="onPoseChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs mono text-slate-100 focus:outline-none focus:border-emerald-400"></select>
+                            <p id="mf-pose-hint" class="text-[11px] text-slate-400"></p>
+                        </div>
+
+                        <!-- HasFlagProp -->
+                        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                            <label class="inline-flex items-center gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
+                                <input type="checkbox" id="mf-has-flag" onchange="onFlagCheckboxChange()" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-amber-400">
+                                <span><b>HasFlagProp</b> — Mascot carries a <span class="mono text-amber-300">Prop_*Flag*</span> mesh on a hand joint</span>
+                            </label>
+                            <span id="mf-flag-note" class="text-[11px] text-amber-300/90 hidden">Auto-enabled for FlagWave pose</span>
+                        </div>
+                    </div>
+
+                    <!-- CustomBones Panel (Only visible when SignaturePoseType === 'CustomBones') -->
+                    <div id="mf-custom-bones-panel" class="hidden p-4 rounded-xl bg-indigo-950/35 border border-indigo-400/35 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs font-bold uppercase tracking-wider text-indigo-300">CustomBones Procedural Angles (Degrees)</div>
+                            <div class="flex items-center gap-2">
+                                <label for="mf-cp-speed" class="text-[11px] text-slate-300">WaveSpeed</label>
+                                <input id="mf-cp-speed" type="number" step="0.1" value="4.0" oninput="updateJsonPreview()" class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                            </div>
+                        </div>
+                        <div id="mf-custom-bones-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <!-- Collapsible Advanced Coordinates & Scale -->
+                    <details class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+                        <summary class="text-xs font-semibold text-slate-300 cursor-pointer select-none flex items-center justify-between">
+                            <span>Advanced: Scale, RotationOffsetY, PrefabName &amp; Pitch Coordinates</span>
+                            <span class="text-[11px] mono text-slate-500">Scale 1.05 • Default Sideline/Patrol/Center</span>
+                        </summary>
+                        <div class="mt-3 pt-3 border-t border-slate-800 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="space-y-1">
+                                    <label for="mf-scale" class="text-[11px] text-slate-400">Scale</label>
+                                    <input id="mf-scale" type="number" step="0.01" value="1.05" oninput="updateJsonPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-slate-100" />
+                                </div>
+                                <div class="space-y-1">
+                                    <label for="mf-rot-y" class="text-[11px] text-slate-400">RotationOffsetY (°)</label>
+                                    <input id="mf-rot-y" type="number" step="1" value="0.0" oninput="updateJsonPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-slate-100" />
+                                </div>
+                                <div class="space-y-1">
+                                    <label for="mf-prefab-name" class="text-[11px] text-slate-400">PrefabName (usually blank)</label>
+                                    <input id="mf-prefab-name" type="text" value="" placeholder="Auto-detect" oninput="updateJsonPreview()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-slate-100" />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="space-y-1">
+                                    <div class="text-[11px] text-slate-400">SidelinePos [X, Y, Z]</div>
+                                    <div class="grid grid-cols-3 gap-1">
+                                        <input id="mf-side-x" type="number" step="0.5" value="-36.5" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                        <input id="mf-side-y" type="number" step="0.1" value="0.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                        <input id="mf-side-z" type="number" step="0.5" value="-20.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                    </div>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="text-[11px] text-slate-400">PatrolTargetPos [X, Y, Z]</div>
+                                    <div class="grid grid-cols-3 gap-1">
+                                        <input id="mf-patrol-x" type="number" step="0.5" value="-35.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                        <input id="mf-patrol-y" type="number" step="0.1" value="0.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                        <input id="mf-patrol-z" type="number" step="0.5" value="-5.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                    </div>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="text-[11px] text-slate-400">CenterShowPos [X, Y, Z]</div>
+                                    <div class="grid grid-cols-3 gap-1">
+                                        <input id="mf-center-x" type="number" step="0.5" value="-6.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                        <input id="mf-center-y" type="number" step="0.1" value="0.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                        <input id="mf-center-z" type="number" step="0.5" value="0.0" oninput="updateJsonPreview()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="button" onclick="resetAdvancedDefaults()" class="text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer">
+                                    Reset coords &amp; scale to FM27 defaults
+                                </button>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button type="submit" id="btn-save-mapping" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer transition">
+                            ✓ Save to FM27 mascot_mappings.json
+                        </button>
+                        <button type="button" onclick="copyCurrentJsonSnippet(this)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition">
+                            📋 Copy JSON Snippet
+                        </button>
+                        <button type="button" onclick="resetMappingForm()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800 text-xs cursor-pointer transition">
+                            Reset Form
+                        </button>
+                        <span id="mapping-form-status" class="text-xs mono ml-auto hidden"></span>
+                    </div>
+                </form>
+
+                <!-- Live JSON Preview Card -->
+                <div class="lg:col-span-4 p-5 rounded-2xl bg-slate-900/85 border border-slate-800 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Live JSON Entry Preview</span>
+                        <span class="text-[11px] mono text-slate-500">Discord-ready</span>
+                    </div>
+                    <pre id="mf-json-preview" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] mono text-emerald-200 overflow-auto leading-relaxed whitespace-pre"></pre>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Saving automatically creates a <span class="mono text-slate-300">mascot_mappings.json.bak</span> backup and preserves compact single-line coordinates matching <span class="mono text-slate-300">MASCOTMAPPING.py</span>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Existing Mappings Searchable Table -->
+            <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-display font-bold text-base text-white">Installed FM27 Mappings</h3>
+                        <span id="table-count-pill" class="px-2 py-0.5 rounded-full text-[11px] mono bg-slate-800 text-slate-300">0</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="mapping-search" type="text" placeholder="Search club, mascot, ID, or bundle..." oninput="renderMappingsTable()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 w-64 focus:outline-none focus:border-emerald-400" />
+                        <select id="mapping-pose-filter" onchange="renderMappingsTable()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-slate-200 focus:outline-none focus:border-emerald-400">
+                            <option value="__ALL__">All Poses</option>
+                            <option value="__CUSTOM_ONLY__">Any Signature Pose (non-None)</option>
+                            <option value="__FLAG_ONLY__">Flag Prop Only (HasFlagProp)</option>
+                            <option value="__MISSING_BUNDLE__">Missing .bundle File</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto max-h-[520px] overflow-y-auto border border-slate-800 rounded-xl">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-950/95 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-10">
+                            <tr class="border-b border-slate-800">
+                                <th class="py-2.5 px-3 w-10">#</th>
+                                <th class="py-2.5 px-3">Team / Mascot</th>
+                                <th class="py-2.5 px-3">IDs</th>
+                                <th class="py-2.5 px-3">BundleFile</th>
+                                <th class="py-2.5 px-3">SignaturePoseType</th>
+                                <th class="py-2.5 px-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mappings-tbody" class="divide-y divide-slate-800/80"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const CUSTOM_BONE_KEYS = [
+            'CustomPoseTorso', 'CustomPoseHead',
+            'CustomPoseShoulderL', 'CustomPoseElbowL',
+            'CustomPoseShoulderR', 'CustomPoseElbowR',
+            'CustomPoseWaveAmpL', 'CustomPoseWaveAmpR'
+        ];
+
+        let state = {
+            modDirFound: false,
+            mappings: [],
+            installedBundles: [],
+            unmappedInstalledBundles: [],
+            unmappedLocalBundles: [],
+            localBundles: [],
+            signaturePoses: [],
+            editingIndex: null,
+            flagAutoChecked: false
+        };
+
+        function esc(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatEntryJson(entry) {
+            const raw = JSON.stringify(entry, null, 2);
+            return raw.replace(
+                /\[\s*\n\s*(-?[0-9.]+,\s*\n\s*-?[0-9.]+,\s*\n\s*-?[0-9.]+)\s*\n\s*\]/g,
+                (_, inner) => `[ ${inner.split(',').map(s => s.trim()).join(', ')} ]`
+            );
+        }
+
+        function initCustomBonesGrid() {
+            const grid = document.getElementById('mf-custom-bones-grid');
+            grid.innerHTML = CUSTOM_BONE_KEYS.map(k => {
+                const shortLabel = k.replace('CustomPose', '');
+                return `
+                    <div class="space-y-1">
+                        <div class="text-[11px] mono text-indigo-200">${shortLabel} [X, Y, Z]</div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <input id="mf-cb-${k}-x" type="number" step="1" value="0" oninput="updateJsonPreview()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                            <input id="mf-cb-${k}-y" type="number" step="1" value="0" oninput="updateJsonPreview()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                            <input id="mf-cb-${k}-z" type="number" step="1" value="0" oninput="updateJsonPreview()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs mono text-slate-100" />
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function numOr(id, fallback) {
+            const el = document.getElementById(id);
+            if (!el) return fallback;
+            const n = Number(el.value);
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        function intOr(id, fallback) {
+            const el = document.getElementById(id);
+            if (!el || el.value === '') return fallback;
+            const n = parseInt(el.value, 10);
+            return Number.isFinite(n) ? n : fallback;
+        }
+
+        function getSelectedBundleFile() {
+            const customMode = document.getElementById('mf-custom-bundle-toggle').checked;
+            if (customMode) {
+                return document.getElementById('mf-bundle-custom').value.trim();
+            }
+            return document.getElementById('mf-bundle-select').value.trim();
+        }
+
+        function buildEntryFromForm() {
+            const pose = document.getElementById('mf-pose').value || 'None';
+            const entry = {
+                TeamName: document.getElementById('mf-team-name').value.trim(),
+                TeamId: intOr('mf-team-id', 0),
+                StadiumId: intOr('mf-stadium-id', 0),
+                BundleFile: getSelectedBundleFile(),
+                PrefabName: document.getElementById('mf-prefab-name').value.trim(),
+                Scale: numOr('mf-scale', 1.05),
+                SidelinePos: [numOr('mf-side-x', -36.5), numOr('mf-side-y', 0.0), numOr('mf-side-z', -20.0)],
+                PatrolTargetPos: [numOr('mf-patrol-x', -35.0), numOr('mf-patrol-y', 0.0), numOr('mf-patrol-z', -5.0)],
+                CenterShowPos: [numOr('mf-center-x', -6.0), numOr('mf-center-y', 0.0), numOr('mf-center-z', 0.0)],
+                RotationOffsetY: numOr('mf-rot-y', 0.0),
+                SignaturePoseType: pose,
+                HasFlagProp: document.getElementById('mf-has-flag').checked
+            };
+            if (pose === 'CustomBones') {
+                entry.CustomPoseWaveSpeed = numOr('mf-cp-speed', 4.0);
+                CUSTOM_BONE_KEYS.forEach(k => {
+                    entry[k] = [
+                        numOr(`mf-cb-${k}-x`, 0),
+                        numOr(`mf-cb-${k}-y`, 0),
+                        numOr(`mf-cb-${k}-z`, 0)
+                    ];
+                });
+            }
+            return entry;
+        }
+
+        function updateJsonPreview() {
+            const previewEl = document.getElementById('mf-json-preview');
+            previewEl.textContent = formatEntryJson(buildEntryFromForm());
+        }
+
+        function toggleCustomBundleInput() {
+            const custom = document.getElementById('mf-custom-bundle-toggle').checked;
+            document.getElementById('mf-bundle-select').classList.toggle('hidden', custom);
+            document.getElementById('mf-bundle-custom').classList.toggle('hidden', !custom);
+            updateInstallCheckbox();
+            updateJsonPreview();
+        }
+
+        function updateInstallCheckbox() {
+            const bf = getSelectedBundleFile().toLowerCase();
+            const localMatch = state.localBundles.find(b => b.file.toLowerCase() === bf);
+            const row = document.getElementById('mf-install-row');
+            const cb = document.getElementById('mf-install-local');
+            const label = document.getElementById('mf-install-label');
+
+            if (localMatch && state.modDirFound) {
+                row.classList.remove('hidden');
+                if (!localMatch.installed) {
+                    cb.checked = true;
+                    label.textContent = `Copy local ${localMatch.file} → FM27 Mascots/ on save (not yet installed)`;
+                } else {
+                    cb.checked = false;
+                    label.textContent = `Overwrite FM27 Mascots/${localMatch.file} with latest local build on save`;
+                }
+            } else {
+                row.classList.add('hidden');
+                cb.checked = false;
+            }
+        }
+
+        function onBundleSelectChange() {
+            updateInstallCheckbox();
+            updateJsonPreview();
+        }
+
+        function onPoseChange() {
+            const poseVal = document.getElementById('mf-pose').value;
+            const info = state.signaturePoses.find(p => p.value === poseVal);
+            document.getElementById('mf-pose-hint').textContent = info ? info.hint : '';
+
+            const flagCb = document.getElementById('mf-has-flag');
+            const flagNote = document.getElementById('mf-flag-note');
+            if (info && info.flagHint) {
+                if (!flagCb.checked) {
+                    flagCb.checked = true;
+                    state.flagAutoChecked = true;
+                }
+                flagNote.classList.remove('hidden');
+            } else {
+                if (state.flagAutoChecked) {
+                    flagCb.checked = false;
+                    state.flagAutoChecked = false;
+                }
+                flagNote.classList.add('hidden');
+            }
+
+            document.getElementById('mf-custom-bones-panel').classList.toggle('hidden', poseVal !== 'CustomBones');
+            updateJsonPreview();
+        }
+
+        function onFlagCheckboxChange() {
+            state.flagAutoChecked = false;
+            document.getElementById('mf-flag-note').classList.add('hidden');
+            updateJsonPreview();
+        }
+
+        function resetAdvancedDefaults() {
+            document.getElementById('mf-scale').value = '1.05';
+            document.getElementById('mf-rot-y').value = '0.0';
+            document.getElementById('mf-prefab-name').value = '';
+            document.getElementById('mf-side-x').value = '-36.5';
+            document.getElementById('mf-side-y').value = '0.0';
+            document.getElementById('mf-side-z').value = '-20.0';
+            document.getElementById('mf-patrol-x').value = '-35.0';
+            document.getElementById('mf-patrol-y').value = '0.0';
+            document.getElementById('mf-patrol-z').value = '-5.0';
+            document.getElementById('mf-center-x').value = '-6.0';
+            document.getElementById('mf-center-y').value = '0.0';
+            document.getElementById('mf-center-z').value = '0.0';
+            updateJsonPreview();
+        }
+
+        function setBundleInForm(bundleFile) {
+            const selectEl = document.getElementById('mf-bundle-select');
+            const toggleEl = document.getElementById('mf-custom-bundle-toggle');
+            const customEl = document.getElementById('mf-bundle-custom');
+            const opt = Array.from(selectEl.options).find(o => o.value.toLowerCase() === (bundleFile || '').toLowerCase());
+            if (opt) {
+                toggleEl.checked = false;
+                selectEl.value = opt.value;
+            } else {
+                toggleEl.checked = true;
+                customEl.value = bundleFile || '';
+            }
+            toggleCustomBundleInput();
+        }
+
+        function suggestTeamNameFromBundle(bundleFile) {
+            const stem = (bundleFile || '')
+                .replace(/\.bundle$/i, '')
+                .replace(/_fm27.*$/i, '')
+                .replace(/_zeropose$/i, '');
+            return stem
+                .split('_')
+                .filter(Boolean)
+                .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+                .join(' ');
+        }
+
+        function prefillNewBundle(bundleFile, scroll = true) {
+            // If already mapped, jump straight to editing that entry; otherwise start a new mapping
+            const existingIdx = state.mappings.findIndex(
+                m => (m.BundleFile || '').toLowerCase() === (bundleFile || '').toLowerCase()
+            );
+            if (existingIdx >= 0) {
+                editMapping(existingIdx, scroll);
+                return;
+            }
+            resetMappingForm();
+            setBundleInForm(bundleFile);
+            const teamInput = document.getElementById('mf-team-name');
+            if (!teamInput.value) {
+                teamInput.value = suggestTeamNameFromBundle(bundleFile);
+            }
+            updateJsonPreview();
+            if (scroll) {
+                document.getElementById('mapping-manager').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                teamInput.focus();
+            }
+        }
+
+        function editMapping(index, scroll = true) {
+            const m = state.mappings[index];
+            if (!m) return;
+            state.editingIndex = index;
+            state.flagAutoChecked = false;
+
+            const badge = document.getElementById('form-mode-badge');
+            badge.textContent = `Editing #${index + 1}`;
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-amber-500/20 border border-amber-400/40 text-amber-300';
+            document.getElementById('form-title').textContent = m.TeamName || m.BundleFile;
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('btn-save-mapping').textContent = `✓ Update Entry #${index + 1} in mascot_mappings.json`;
+
+            setBundleInForm(m.BundleFile || '');
+            document.getElementById('mf-team-name').value = m.TeamName || '';
+            document.getElementById('mf-team-id').value = m.TeamId != null ? m.TeamId : 0;
+            document.getElementById('mf-stadium-id').value = m.StadiumId != null ? m.StadiumId : 0;
+            document.getElementById('mf-prefab-name').value = m.PrefabName || '';
+            document.getElementById('mf-scale').value = m.Scale != null ? m.Scale : 1.05;
+            document.getElementById('mf-rot-y').value = m.RotationOffsetY != null ? m.RotationOffsetY : 0.0;
+
+            const side = Array.isArray(m.SidelinePos) && m.SidelinePos.length === 3 ? m.SidelinePos : [-36.5, 0.0, -20.0];
+            const patrol = Array.isArray(m.PatrolTargetPos) && m.PatrolTargetPos.length === 3 ? m.PatrolTargetPos : [-35.0, 0.0, -5.0];
+            const center = Array.isArray(m.CenterShowPos) && m.CenterShowPos.length === 3 ? m.CenterShowPos : [-6.0, 0.0, 0.0];
+            document.getElementById('mf-side-x').value = side[0];
+            document.getElementById('mf-side-y').value = side[1];
+            document.getElementById('mf-side-z').value = side[2];
+            document.getElementById('mf-patrol-x').value = patrol[0];
+            document.getElementById('mf-patrol-y').value = patrol[1];
+            document.getElementById('mf-patrol-z').value = patrol[2];
+            document.getElementById('mf-center-x').value = center[0];
+            document.getElementById('mf-center-y').value = center[1];
+            document.getElementById('mf-center-z').value = center[2];
+
+            document.getElementById('mf-pose').value = m.SignaturePoseType || 'None';
+            document.getElementById('mf-has-flag').checked = Boolean(m.HasFlagProp);
+            document.getElementById('mf-cp-speed').value = m.CustomPoseWaveSpeed != null ? m.CustomPoseWaveSpeed : 4.0;
+            CUSTOM_BONE_KEYS.forEach(k => {
+                const arr = Array.isArray(m[k]) && m[k].length === 3 ? m[k] : [0, 0, 0];
+                document.getElementById(`mf-cb-${k}-x`).value = arr[0];
+                document.getElementById(`mf-cb-${k}-y`).value = arr[1];
+                document.getElementById(`mf-cb-${k}-z`).value = arr[2];
+            });
+
+            // Refresh pose hint & custom bones visibility without overriding HasFlagProp
+            const poseVal = document.getElementById('mf-pose').value;
+            const info = state.signaturePoses.find(p => p.value === poseVal);
+            document.getElementById('mf-pose-hint').textContent = info ? info.hint : '';
+            document.getElementById('mf-flag-note').classList.add('hidden');
+            document.getElementById('mf-custom-bones-panel').classList.toggle('hidden', poseVal !== 'CustomBones');
+
+            updateJsonPreview();
+            if (scroll) {
+                document.getElementById('mapping-manager').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function resetMappingForm() {
+            state.editingIndex = null;
+            state.flagAutoChecked = false;
+            const badge = document.getElementById('form-mode-badge');
+            badge.textContent = 'New Mapping';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-emerald-500/20 border border-emerald-400/40 text-emerald-300';
+            document.getElementById('form-title').textContent = 'Add Mascot to FM27';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('btn-save-mapping').textContent = '✓ Save to FM27 mascot_mappings.json';
+
+            document.getElementById('mf-custom-bundle-toggle').checked = false;
+            document.getElementById('mf-bundle-custom').value = '';
+            document.getElementById('mf-team-name').value = '';
+            document.getElementById('mf-team-id').value = '0';
+            document.getElementById('mf-stadium-id').value = '0';
+            document.getElementById('mf-pose').value = 'None';
+            document.getElementById('mf-has-flag').checked = false;
+            document.getElementById('mf-cp-speed').value = '4.0';
+            CUSTOM_BONE_KEYS.forEach(k => {
+                document.getElementById(`mf-cb-${k}-x`).value = '0';
+                document.getElementById(`mf-cb-${k}-y`).value = '0';
+                document.getElementById(`mf-cb-${k}-z`).value = '0';
+            });
+            resetAdvancedDefaults();
+            toggleCustomBundleInput();
+            onPoseChange();
+        }
+
+        function populateBundleDropdown() {
+            const selectEl = document.getElementById('mf-bundle-select');
+            const prev = selectEl.value;
+            const seen = new Set();
+            let html = '';
+
+            if (state.localBundles.length > 0) {
+                html += '<optgroup label="Local Compiled (bundles/)">';
+                state.localBundles.forEach(b => {
+                    seen.add(b.file.toLowerCase());
+                    const tag = b.installed ? (b.mapped ? 'installed + mapped' : 'installed, unmapped') : 'local only';
+                    html += `<option value="${esc(b.file)}">${esc(b.file)} — [${tag}]</option>`;
+                });
+                html += '</optgroup>';
+            }
+
+            const fmOnly = state.installedBundles.filter(f => !seen.has(f.toLowerCase()));
+            if (fmOnly.length > 0) {
+                const unmappedSet = new Set(state.unmappedInstalledBundles.map(f => f.toLowerCase()));
+                html += '<optgroup label="Installed in FM27 (Mascots/)">';
+                fmOnly.forEach(f => {
+                    const tag = unmappedSet.has(f.toLowerCase()) ? 'UNMAPPED' : 'mapped';
+                    html += `<option value="${esc(f)}">${esc(f)} — [${tag}]</option>`;
+                });
+                html += '</optgroup>';
+            }
+
+            if (!html) {
+                html = '<option value="">(No .bundle files found)</option>';
+            }
+            selectEl.innerHTML = html;
+            if (prev && Array.from(selectEl.options).some(o => o.value === prev)) {
+                selectEl.value = prev;
+            }
+            updateInstallCheckbox();
+        }
+
+        function populatePoseDropdowns() {
+            const poseSel = document.getElementById('mf-pose');
+            const filterSel = document.getElementById('mapping-pose-filter');
+            const prevPose = poseSel.value || 'None';
+            const prevFilter = filterSel.value || '__ALL__';
+
+            poseSel.innerHTML = state.signaturePoses.map(p =>
+                `<option value="${esc(p.value)}">${esc(p.label)}</option>`
+            ).join('');
+            poseSel.value = state.signaturePoses.some(p => p.value === prevPose) ? prevPose : 'None';
+
+            filterSel.innerHTML = `
+                <option value="__ALL__">All Poses</option>
+                <option value="__CUSTOM_ONLY__">Any Signature Pose (non-None)</option>
+                <option value="__FLAG_ONLY__">Flag Prop Only (HasFlagProp)</option>
+                <option value="__MISSING_BUNDLE__">Missing .bundle File</option>
+                <optgroup label="Specific SignaturePoseType">
+                    ${state.signaturePoses.map(p => `<option value="${esc(p.value)}">${esc(p.value)}</option>`).join('')}
+                </optgroup>
+            `;
+            filterSel.value = prevFilter;
+        }
+
+        function renderBundlesGrid() {
+            const grid = document.getElementById('bundles-grid');
+            if (!state.localBundles || state.localBundles.length === 0) {
+                grid.innerHTML = '<div class="text-xs text-slate-400">No compiled .bundle files found yet. Open any studio above or upload an external .glb!</div>';
+                return;
+            }
+            grid.innerHTML = state.localBundles.map(b => {
+                const mapInfo = b.mappedEntries && b.mappedEntries[0];
+                const installPill = b.installed
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">✓ Installed</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] mono bg-slate-800 text-slate-300 border border-slate-700">Local Only</span>';
+                const mapPill = mapInfo
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] mono bg-sky-500/20 text-sky-200 border border-sky-400/30 truncate max-w-[170px]" title="${esc(mapInfo.teamName)}">Mapped: ID ${esc(mapInfo.teamId || mapInfo.stadiumId)}</span>`
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] mono bg-amber-500/20 text-amber-200 border border-amber-400/35">Unmapped</span>';
+
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="mono text-xs font-semibold text-white truncate" title="${esc(b.file)}">${esc(b.file)}</div>
+                            <span class="text-[11px] mono text-slate-400 shrink-0">${(b.size / (1024*1024)).toFixed(2)} MB</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">${installPill}${mapPill}</div>
+                        ${b.previewUrl
+                            ? `<a href="${esc(b.previewUrl)}" target="_blank"><img src="${esc(b.previewUrl)}" class="w-full h-56 object-contain bg-slate-950 rounded-xl border border-slate-800" alt="${esc(b.file)} preview"></a>`
+                            : `<div class="w-full h-36 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-center text-xs text-slate-500">No 4-angle Unity preview rendered yet</div>`
+                        }
+                        <div class="flex flex-wrap items-center gap-2 mt-auto">
+                            <button onclick="renderPreview('${esc(b.name)}', this)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">
+                                ${b.previewUrl ? 'Re-Render' : 'Render Preview'}
+                            </button>
+                            <button onclick="prefillNewBundle('${esc(b.file)}', true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 text-xs font-semibold cursor-pointer">
+                                ${mapInfo ? 'Edit Mapping' : 'Map in FM27'}
+                            </button>
+                            <a href="${esc(b.bundleUrl)}" download="${esc(b.file)}" class="ml-auto px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+                                ⬇ .bundle
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderUnmappedBanner() {
+            const banner = document.getElementById('unmapped-banner');
+            const chips = document.getElementById('unmapped-chips');
+            const items = [
+                ...state.unmappedLocalBundles.map(f => ({ file: f, source: 'Local bundles/' })),
+                ...state.unmappedInstalledBundles.map(f => ({ file: f, source: 'FM27 Mascots/' }))
+            ];
+            if (items.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            chips.innerHTML = items.map(it => `
+                <button type="button" onclick="prefillNewBundle('${esc(it.file)}', false)" class="px-3 py-1.5 rounded-xl bg-slate-950/90 hover:bg-amber-500/20 border border-amber-400/40 text-xs mono text-amber-200 flex items-center gap-2 cursor-pointer transition">
+                    <span>+ ${esc(it.file)}</span>
+                    <span class="text-[10px] text-slate-400">(${esc(it.source)})</span>
+                </button>
+            `).join('');
+        }
+
+        function renderMappingsTable() {
+            const tbody = document.getElementById('mappings-tbody');
+            const q = (document.getElementById('mapping-search').value || '').trim().toLowerCase();
+            const filter = document.getElementById('mapping-pose-filter').value || '__ALL__';
+            const installedSet = new Set(state.installedBundles.map(f => f.toLowerCase()));
+
+            const rows = [];
+            state.mappings.forEach((m, idx) => {
+                const pose = m.SignaturePoseType || 'None';
+                const hasFlag = Boolean(m.HasFlagProp);
+                const installed = installedSet.has((m.BundleFile || '').toLowerCase());
+
+                if (filter === '__CUSTOM_ONLY__' && pose === 'None') return;
+                if (filter === '__FLAG_ONLY__' && !hasFlag) return;
+                if (filter === '__MISSING_BUNDLE__' && installed) return;
+                if (!filter.startsWith('__') && pose !== filter) return;
+
+                if (q) {
+                    const hay = `${m.TeamName || ''} ${m.TeamId || ''} ${m.StadiumId || ''} ${m.BundleFile || ''} ${pose}`.toLowerCase();
+                    if (!hay.includes(q)) return;
+                }
+                rows.push({ m, idx, pose, hasFlag, installed });
+            });
+
+            document.getElementById('table-count-pill').textContent = `${rows.length} / ${state.mappings.length}`;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">No mappings match the current filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(({ m, idx, pose, hasFlag, installed }) => {
+                const isEditing = state.editingIndex === idx;
+                const rowBg = isEditing ? 'bg-amber-500/10' : 'hover:bg-slate-800/40';
+                const poseBadge = pose !== 'None'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] mono bg-indigo-500/20 text-indigo-200 border border-indigo-400/35">${esc(pose)}</span>`
+                    : `<span class="text-slate-500 mono text-[11px]">None</span>`;
+                const flagBadge = hasFlag
+                    ? `<span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] mono bg-amber-500/20 text-amber-200 border border-amber-400/35">⚑ Flag</span>`
+                    : '';
+                const statusBadge = installed
+                    ? `<span class="text-emerald-400" title="Present in FM27 Mascots/">✓</span>`
+                    : `<span class="text-rose-400" title="File not found in FM27 Mascots/">⚠</span>`;
+
+                return `
+                    <tr class="${rowBg} transition">
+                        <td class="py-2.5 px-3 mono text-slate-500">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-100">${esc(m.TeamName)}</td>
+                        <td class="py-2.5 px-3 mono text-[11px] text-slate-300 whitespace-nowrap">
+                            ${m.TeamId ? `T:${esc(m.TeamId)}` : '<span class="text-slate-600">T:0</span>'}
+                            ${m.StadiumId ? `<span class="ml-1.5 text-sky-300">S:${esc(m.StadiumId)}</span>` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 mono text-[11px] text-slate-300">
+                            ${statusBadge} ${esc(m.BundleFile)}
+                        </td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${poseBadge}${flagBadge}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                            <button type="button" onclick="editMapping(${idx}, true)" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] cursor-pointer">Edit</button>
+                            <button type="button" onclick="copyMappingByIndex(${idx}, this)" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] cursor-pointer">JSON</button>
+                            <button type="button" onclick="deleteMapping(${idx})" class="px-2 py-1 rounded-md bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-500/25 text-[11px] cursor-pointer">Del</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function applyMappingsPayload(data) {
+            state.modDirFound = Boolean(data.modDirFound);
+            state.mappings = data.mappings || [];
+            state.installedBundles = data.installedBundles || [];
+            state.unmappedInstalledBundles = data.unmappedInstalledBundles || [];
+            state.unmappedLocalBundles = data.unmappedLocalBundles || [];
+            state.localBundles = data.localBundles || [];
+            state.signaturePoses = data.signaturePoses || [];
+
+            const modBadge = document.getElementById('mod-badge');
+            modBadge.textContent = state.modDirFound
+                ? `✓ FM27 Mod (${state.mappings.length} Mapped)`
+                : 'FM27 Mod Folder Not Found';
+            modBadge.className = state.modDirFound
+                ? 'px-3 py-1.5 rounded-full text-xs mono bg-sky-500/20 border border-sky-400/40 text-sky-200'
+                : 'px-3 py-1.5 rounded-full text-xs mono bg-rose-500/20 border border-rose-400/40 text-rose-300';
+
+            document.getElementById('mod-path-subtitle').textContent = state.modDirFound
+                ? data.mappingsPath
+                : `Not found: ${data.mappingsPath || 'Set FM_MASCOT_MOD_DIR'}`;
+
+            const unmappedTotal = state.unmappedInstalledBundles.length + state.unmappedLocalBundles.length;
+            document.getElementById('mapping-stats').innerHTML = `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">${state.mappings.length} mapped</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-emerald-300">${state.installedBundles.length} in Mascots/</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border ${unmappedTotal ? 'border-amber-400/40 text-amber-300' : 'border-slate-800 text-slate-400'}">${unmappedTotal} unmapped</span>
+            `;
+
+            populatePoseDropdowns();
+            populateBundleDropdown();
+            renderBundlesGrid();
+            renderUnmappedBanner();
+            renderMappingsTable();
+            updateJsonPreview();
+        }
+
+        function showFormStatus(msg, ok = true) {
+            const el = document.getElementById('mapping-form-status');
+            el.textContent = msg;
+            el.className = `text-xs mono ml-auto ${ok ? 'text-emerald-300' : 'text-rose-300'}`;
+            el.classList.remove('hidden');
+        }
+
+        async function saveMappingForm(ev) {
+            ev.preventDefault();
+            const entry = buildEntryFromForm();
+            if (!entry.BundleFile) {
+                showFormStatus('✗ Please select or enter a BundleFile (.bundle).', false);
+                return;
+            }
+            if (!entry.TeamName) {
+                showFormStatus('✗ TeamName is required.', false);
+                return;
+            }
+            if (entry.TeamId === 0 && entry.StadiumId === 0) {
+                if (!confirm('Both TeamId and StadiumId are 0. Save this mapping anyway?')) return;
+            }
+
+            const btn = document.getElementById('btn-save-mapping');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/mappings/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        index: state.editingIndex,
+                        entry,
+                        installFromLocal: document.getElementById('mf-install-local').checked
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showFormStatus(`✗ ${data.error || 'Save failed'}`, false);
+                    return;
+                }
+                const wasEdit = state.editingIndex !== null;
+                applyMappingsPayload(data);
+                resetMappingForm();
+                const copyMsg = data.installedCopied ? ' + copied .bundle to FM27 Mascots/' : '';
+                showFormStatus(`✓ ${wasEdit ? 'Updated' : 'Added'} #${data.savedIndex + 1} (${entry.TeamName})${copyMsg}`, true);
+            } catch (err) {
+                showFormStatus(`✗ ${err.message}`, false);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteMapping(index) {
+            const m = state.mappings[index];
+            if (!m) return;
+            if (!confirm(`Remove mapping #${index + 1}?\n\n${m.TeamName}\nBundle: ${m.BundleFile}\n\n(A .bak backup of mascot_mappings.json is saved automatically; the .bundle file is not deleted.)`)) {
+                return;
+            }
+            try {
+                const res = await fetch('/api/mappings/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showFormStatus(`✗ ${data.error || 'Delete failed'}`, false);
+                    return;
+                }
+                if (state.editingIndex === index) resetMappingForm();
+                else if (state.editingIndex !== null && state.editingIndex > index) state.editingIndex -= 1;
+                applyMappingsPayload(data);
+                showFormStatus(`✓ Removed '${m.TeamName}' from mascot_mappings.json`, true);
+            } catch (err) {
+                showFormStatus(`✗ ${err.message}`, false);
+            }
+        }
+
+        async function copyTextWithFeedback(text, btn, doneLabel = '✓ Copied!') {
+            try {
+                await navigator.clipboard.writeText(text);
+                const prev = btn.textContent;
+                btn.textContent = doneLabel;
+                setTimeout(() => { btn.textContent = prev; }, 1600);
+            } catch (err) {
+                alert('Clipboard unavailable:\n\n' + text);
+            }
+        }
+
+        function copyCurrentJsonSnippet(btn) {
+            copyTextWithFeedback(formatEntryJson(buildEntryFromForm()), btn, '✓ Copied JSON!');
+        }
+
+        function copyMappingByIndex(index, btn) {
+            const m = state.mappings[index];
+            if (!m) return;
+            copyTextWithFeedback(formatEntryJson(m), btn, '✓');
+        }
+
+        async function refreshAll() {
+            const badge = document.getElementById('server-badge');
+            try {
+                const [healthRes, mapRes] = await Promise.all([
+                    fetch('/api/health'),
+                    fetch('/api/mappings')
+                ]);
+                const health = await healthRes.json();
+                if (health.version) {
+                    const vp = document.getElementById('app-version-pill');
+                    if (vp) vp.textContent = `v${health.version}`;
+                }
+                badge.textContent = health.unityReady ? '✓ Unity 6000.0.51f1 Bridge Ready' : 'Unity Editor Not Found';
+                badge.className = health.unityReady
+                    ? 'px-3 py-1.5 rounded-full text-xs mono bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+                    : 'px-3 py-1.5 rounded-full text-xs mono bg-rose-500/20 border border-rose-400/40 text-rose-300';
+
+                const mapData = await mapRes.json();
+                if (mapData.ok) {
+                    applyMappingsPayload(mapData);
+                }
+            } catch (err) {
+                badge.textContent = 'Static Mode (Start studio_server.py)';
+            }
+        }
+
+        async function buildExternalGlb(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const status = document.getElementById('hub-build-status');
+            const name = file.name.replace(/\.glb$/i, '');
+            status.classList.remove('hidden');
+            status.textContent = `Building & verifying ${name}.bundle (~35s)...`;
+            try {
+                const buf = await file.arrayBuffer();
+                const res = await fetch(`/api/build-bundle?name=${encodeURIComponent(name)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/octet-stream' },
+                    body: buf
+                });
+                const data = await res.json();
+                status.textContent = data.ok
+                    ? `✓ ${data.bundleFile} built & verified (${data.elapsedSec}s)!`
+                    : `✗ Failed: ${data.error || 'See logs'}`;
+                await refreshAll();
+                if (data.ok && data.bundleFile) {
+                    prefillNewBundle(data.bundleFile, false);
+                }
+            } catch (err) {
+                status.textContent = `✗ Error: ${err.message}`;
+            } finally {
+                input.value = '';
+            }
+        }
+
+        async function renderPreview(name, btn) {
+            btn.disabled = true;
+            btn.textContent = 'Rendering (~15s)...';
+            try {
+                await fetch(`/api/preview-bundle?name=${encodeURIComponent(name)}`, { method: 'POST' });
+            } finally {
+                await refreshAll();
+            }
+        }
+
+        (async function boot() {
+            initCustomBonesGrid();
+            await refreshAll();
+            onPoseChange();
+
+            // Support ?map=<bundleFile> deep-link from 3D studio Unity modal
+            const params = new URLSearchParams(window.location.search);
+            const mapParam = params.get('map');
+            if (mapParam) {
+                prefillNewBundle(mapParam, true);
+            }
+        })();
+    </script>
+</body>
+</html>

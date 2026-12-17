@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sammy the Shrimp - Southend United FC 3D Studio (FM27 FMMascotMod Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js & Exporters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060b16;
+            color: #f1f5f9;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .glass-panel {
+            background: rgba(10, 18, 36, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(250, 204, 21, 0.24);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+        }
+        .sufc-gradient {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0f1f4a 100%);
+        }
+        .sufc-gold-btn {
+            background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
+            color: #091124;
+        }
+        .sufc-border-glow:hover {
+            border-color: #facc15;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.28);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(250, 204, 21, 0.35);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(250, 204, 21, 0.65);
+        }
+        .pose-btn.active {
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.45) 0%, rgba(15, 31, 74, 0.75) 100%);
+            border-color: #facc15;
+            color: #ffffff;
+            box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.25);
+        }
+        .plugin-btn.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.32) 0%, rgba(5, 150, 105, 0.5) 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.28);
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- 3D Viewport Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Header Bar -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between px-5 py-3 m-3 rounded-2xl glass-panel pointer-events-auto">
+        <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl sufc-gradient flex items-center justify-center shadow-lg border border-yellow-400/60 font-display font-bold text-sm tracking-wider text-yellow-300">
+                SUFC
+            </div>
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="font-display font-bold text-lg md:text-xl tracking-wide text-white uppercase">
+                        Sammy the Shrimp <span class="text-yellow-400">3D Studio</span>
+                    </h1>
+                    <span class="px-2.5 py-0.5 text-[11px] font-semibold bg-blue-500/20 text-sky-300 border border-sky-400/30 rounded-full">
+                        Southend United FC • ID 714
+                    </span>
+                    <span id="header-rig-badge" class="px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full font-mono">
+                        Validating Rig...
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400">
+                    Roots Hall Edition • 2026/27 Erreà c2c Navy Kit, D2 Sleeve Patch, Upturned Rostrum, Pincer Claws &amp; FMMascotMod.dll Rig
+                </p>
+            </div>
+        </div>
+
+        <!-- Live Stats & Camera Quick Buttons -->
+        <div class="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
+            <div class="hidden xl:flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs mr-1">
+                <div>
+                    <span class="text-slate-400">Verts:</span>
+                    <span id="stat-verts" class="font-mono font-semibold text-sky-400 ml-1">0</span>
+                </div>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <div>
+                    <span class="text-slate-400">Tris:</span>
+                    <span id="stat-tris" class="font-mono font-semibold text-yellow-400 ml-1">0</span>
+                </div>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <div>
+                    <span class="text-slate-400">Zero-Pose MinY:</span>
+                    <span id="stat-miny" class="font-mono font-semibold text-emerald-400 ml-1">0.000m</span>
+                </div>
+            </div>
+
+            <button onclick="focusCamera('front')" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-600/60 transition cursor-pointer">
+                Front
+            </button>
+            <button onclick="focusCamera('back')" class="px-3 py-1.5 rounded-xl bg-blue-950/90 hover:bg-blue-900 text-sky-200 text-xs font-medium border border-blue-500/40 transition cursor-pointer">
+                Back Kit
+            </button>
+            <button onclick="focusCamera('head')" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-600/60 transition cursor-pointer">
+                Head &amp; Snout
+            </button>
+            <button onclick="focusCamera('side')" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-medium border border-slate-600/60 transition cursor-pointer">
+                Side Profile
+            </button>
+            <button onclick="toggleTextureModal()" class="px-3 py-1.5 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 text-xs font-semibold border border-yellow-400/40 transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                2K Kit Atlas
+            </button>
+        </div>
+    </header>
+
+    <!-- Left Control Sidebar -->
+    <aside class="relative z-10 w-80 md:w-96 max-h-[calc(100vh-108px)] overflow-y-auto ml-3 p-4 rounded-2xl glass-panel pointer-events-auto flex flex-col gap-3.5">
+
+        <!-- 1. Reference Poses -->
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-yellow-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                    1. Reference Poses
+                </h2>
+                <span class="text-[10px] text-slate-400">Roots Hall</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="pose-cheer" onclick="setMascotPose('cheer')" class="pose-btn active flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Roots Hall Cheer</div>
+                        <div class="text-[10px] text-slate-400">Photo 1 (Claws Up)</div>
+                    </div>
+                    <span class="text-base">🦐</span>
+                </button>
+
+                <button id="pose-walkout" onclick="setMascotPose('walkout')" class="pose-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Matchday Wave</div>
+                        <div class="text-[10px] text-slate-400">Photo 3 (Touchline)</div>
+                    </div>
+                    <span class="text-base">👋</span>
+                </button>
+
+                <button id="pose-kick" onclick="setMascotPose('kick')" class="pose-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Shrimper Kick</div>
+                        <div class="text-[10px] text-slate-400">Pitch Celebration</div>
+                    </div>
+                    <span class="text-base">⚽</span>
+                </button>
+
+                <button id="pose-tpose" onclick="setMascotPose('tpose')" class="pose-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Zero-Bind-Pose</div>
+                        <div class="text-[10px] text-slate-400">FM27 Neutral Rig</div>
+                    </div>
+                    <span class="text-base">🛠️</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. FM27 C# Plugin Animations -->
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    2. FM27 C#-Plugin Animations
+                </h2>
+                <span class="text-[10px] text-emerald-300/80 font-mono">FMMascotMod.dll</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+                <button id="pose-walk" onclick="setMascotPose('walk')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Touchline March</div>
+                        <div class="text-[10px] text-slate-400">Dynamic stadium perimeter walk cycle</div>
+                    </div>
+                    <span class="text-base">🚶</span>
+                </button>
+
+                <button id="pose-goal_jump" onclick="setMascotPose('goal_jump')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Goal Celebration Jump</div>
+                        <div class="text-[10px] text-slate-400">Airborne leap with raised pincers</div>
+                    </div>
+                    <span class="text-base">🙌</span>
+                </button>
+
+                <button id="pose-concede_shock" onclick="setMascotPose('concede_shock')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Concede Goal Shock</div>
+                        <div class="text-[10px] text-slate-400">Claws to head in disbelief</div>
+                    </div>
+                    <span class="text-base">😱</span>
+                </button>
+
+                <button id="pose-ref_protest" onclick="setMascotPose('ref_protest')" class="pose-btn plugin-btn flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-left text-xs transition sufc-border-glow cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-slate-100">Referee Protest</div>
+                        <div class="text-[10px] text-slate-400">Animated pointing toward the pitch</div>
+                    </div>
+                    <span class="text-base">😤</span>
+                </button>
+            </div>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <!-- 3. Viewport & Lighting Controls -->
+        <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">
+                3. Studio &amp; Stadium Environment
+            </h2>
+            <div class="space-y-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                <label class="flex items-center justify-between cursor-pointer text-xs">
+                    <span class="text-slate-300 font-medium">Live Animation / Idle Motion</span>
+                    <input type="checkbox" id="toggle-anim" checked onchange="toggleAnimation(this.checked)" class="w-4 h-4 accent-yellow-400 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer text-xs">
+                    <span class="text-slate-300 font-medium">Roots Hall Pitch &amp; Touchline</span>
+                    <input type="checkbox" id="toggle-pitch" checked onchange="togglePitch(this.checked)" class="w-4 h-4 accent-yellow-400 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer text-xs">
+                    <span class="text-slate-300 font-medium">3D Wireframe Topology</span>
+                    <input type="checkbox" id="toggle-wire" onchange="toggleWireframe(this.checked)" class="w-4 h-4 accent-yellow-400 rounded cursor-pointer">
+                </label>
+
+                <div class="pt-1">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">Lighting Preset:</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="setLighting('day')" id="light-day" class="py-1.5 px-2 rounded-lg bg-yellow-500/20 border border-yellow-400/50 text-yellow-200 text-[11px] font-semibold cursor-pointer">
+                            ☀️ Matchday
+                        </button>
+                        <button onclick="setLighting('night')" id="light-night" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-medium cursor-pointer">
+                            🏟️ Floodlight
+                        </button>
+                        <button onclick="setLighting('studio')" id="light-studio" class="py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-medium cursor-pointer">
+                            💡 Studio
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FM27 Rig & Bounds Validator -->
+        <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
+                FM27 Rig &amp; Bounds Validator
+            </h2>
+            <div id="rig-validator-panel" class="text-[11px] text-slate-300 space-y-1.5 bg-slate-900/75 p-2.5 rounded-xl border border-slate-800/90 font-mono">
+                <div class="text-slate-400">Running validation...</div>
+            </div>
+        </div>
+
+        <!-- 4. Export Section -->
+        <div class="mt-auto pt-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yellow-400 mb-2">
+                4. Direct Export for FM27 / Unity
+            </h2>
+            <div class="grid grid-cols-1 gap-2">
+                <button onclick="exportGLB()" id="btn-export-glb" class="sufc-gold-btn hover:opacity-95 font-bold py-2.5 px-3 rounded-xl text-xs shadow-lg flex items-center justify-center gap-2 transition cursor-pointer border border-yellow-200/40">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>FM27 Plugin Zero-Pose (.GLB Export)</span>
+                </button>
+                <button onclick="exportOBJ()" id="btn-export-obj" class="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold py-2 px-3 rounded-xl text-xs shadow-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Download .OBJ (Current Pose)
+                </button>
+            </div>
+            <p id="export-status" class="text-[11px] text-center text-sky-300 mt-1.5 hidden">
+                Exporting...
+            </p>
+        </div>
+    </aside>
+
+    <!-- Bottom Right Controls Hint -->
+    <div class="fixed bottom-4 right-4 z-10 pointer-events-none hidden md:flex items-center gap-3 px-4 py-2 rounded-xl glass-panel text-xs text-slate-300">
+        <span>🖱️ <b>Left:</b> Orbit 360°</span>
+        <span>•</span>
+        <span>🖱️ <b>Right:</b> Pan</span>
+        <span>•</span>
+        <span>⚙️ <b>Wheel:</b> Zoom</span>
+    </div>
+
+    <!-- Modal for High-Res 2K Kit Textures -->
+    <div id="texture-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-5xl w-full p-5 border border-yellow-400/40 flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-white">Southend United 2K Kit &amp; Sleeve Texture Atlas</h3>
+                    <p class="text-xs text-slate-400">Procedurally rendered 2048×2048 jersey textures + D2 sleeve patch (automatically embedded in .GLB)</p>
+                </div>
+                <button onclick="toggleTextureModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4 overflow-y-auto p-1">
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex flex-col items-center">
+                    <span class="text-xs font-semibold text-yellow-400 mb-2">Front Kit (c2c + SUFC Crest + Erreà)</span>
+                    <img id="preview-kit-front" class="w-full rounded-lg border border-slate-600 shadow-md" alt="Kit Front Texture">
+                    <a id="dl-kit-front" download="SUFC_Sammy_Kit_Front_2K.png" class="mt-2.5 px-3 py-1.5 rounded-lg sufc-gradient text-white text-xs font-semibold cursor-pointer">
+                        Save Front PNG
+                    </a>
+                </div>
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex flex-col items-center">
+                    <span class="text-xs font-semibold text-sky-400 mb-2">Back Kit (SAMMY #1)</span>
+                    <img id="preview-kit-back" class="w-full rounded-lg border border-slate-600 shadow-md" alt="Kit Back Texture">
+                    <a id="dl-kit-back" download="SUFC_Sammy_Kit_Back_2K.png" class="mt-2.5 px-3 py-1.5 rounded-lg sufc-gradient text-white text-xs font-semibold cursor-pointer">
+                        Save Back PNG
+                    </a>
+                </div>
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex flex-col items-center">
+                    <span class="text-xs font-semibold text-emerald-400 mb-2">Sleeve Texture (D2 Design &amp; Build)</span>
+                    <img id="preview-sleeve" class="w-full rounded-lg border border-slate-600 shadow-md" alt="Sleeve Texture">
+                    <a id="dl-sleeve" download="SUFC_Sammy_Sleeve_D2.png" class="mt-2.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">
+                        Save Sleeve PNG
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. PROCEDURAL HIGH-DEFINITION TEXTURE GENERATORS (2048x2048 & 512x512)
+        //    Southend United FC 2026/27 Erreà Home Kit + Sammy the Shrimp Plush
+        // ============================================================================
+
+        function fillRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(x, y, w, h, r);
+            } else {
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+        }
+
+        function createNavyMarbledBase(ctx, width, height) {
+            // Deep Southend United Navy base
+            const grad = ctx.createLinearGradient(0, 0, width, height);
+            grad.addColorStop(0, '#0f1b38');
+            grad.addColorStop(0.5, '#15254d');
+            grad.addColorStop(1, '#0d1730');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Subtle tonal marbled / embossed coastal wave motif seen on 2026/27 Errea shirt
+            ctx.save();
+            for (let i = 0; i < 65; i++) {
+                const cx = (Math.sin(i * 12.9898) * 0.5 + 0.5) * width;
+                const cy = (Math.cos(i * 78.233) * 0.5 + 0.5) * height;
+                const rx = width * (0.08 + (i % 5) * 0.035);
+                const ry = height * (0.04 + (i % 7) * 0.02);
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rx, ry, (i * 0.4) % Math.PI, 0, Math.PI * 2);
+                ctx.fillStyle = (i % 2 === 0)
+                    ? 'rgba(37, 99, 235, 0.065)'
+                    : 'rgba(8, 15, 34, 0.14)';
+                ctx.fill();
+            }
+
+            // Diagonal fine jersey micro-knit texture
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.lineWidth = 2;
+            for (let x = -height; x < width + height; x += 12) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x - height * 0.4, height);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Draw Southend United FC Crest Shield
+        function drawSouthendCrest(ctx, cx, cy, size) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const w = size;
+            const h = size * 1.15;
+
+            // Outer Shield Silhouette
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.48, -h * 0.48);
+            ctx.lineTo(w * 0.48, -h * 0.48);
+            ctx.lineTo(w * 0.46, h * 0.12);
+            ctx.quadraticCurveTo(w * 0.36, h * 0.42, 0, h * 0.52);
+            ctx.quadraticCurveTo(-w * 0.36, h * 0.42, -w * 0.46, h * 0.12);
+            ctx.closePath();
+
+            ctx.fillStyle = '#0f1c3f';
+            ctx.fill();
+
+            ctx.save();
+            ctx.clip();
+
+            // Yellow / Gold top banner header
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-w * 0.5, -h * 0.5, w, h * 0.24);
+
+            // Inner white/gold quadrant lines & fishnet diamond grid in bottom-left / top-right
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+            ctx.lineWidth = Math.max(2, size * 0.012);
+            for (let d = -w; d < w; d += size * 0.11) {
+                ctx.beginPath();
+                ctx.moveTo(d, -h * 0.26);
+                ctx.lineTo(d + h * 0.75, h * 0.55);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(d, h * 0.55);
+                ctx.lineTo(d + h * 0.75, -h * 0.26);
+                ctx.stroke();
+            }
+
+            // Center vertical & horizontal split bars
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = Math.max(3, size * 0.025);
+            ctx.beginPath();
+            ctx.moveTo(0, -h * 0.26);
+            ctx.lineTo(0, h * 0.52);
+            ctx.moveTo(-w * 0.48, h * 0.12);
+            ctx.lineTo(w * 0.48, h * 0.12);
+            ctx.stroke();
+
+            // Stylized Gold Shrimp Silhouette (Top-Left Quadrant)
+            ctx.strokeStyle = '#facc15';
+            ctx.fillStyle = '#facc15';
+            ctx.lineWidth = Math.max(3, size * 0.03);
+            ctx.beginPath();
+            ctx.arc(-w * 0.21, -h * 0.06, size * 0.11, -Math.PI * 0.35, Math.PI * 1.1);
+            ctx.stroke();
+
+            // Football icon (Top-Right Quadrant)
+            ctx.beginPath();
+            ctx.arc(w * 0.22, -h * 0.07, size * 0.11, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#0f1c3f';
+            ctx.lineWidth = Math.max(2, size * 0.014);
+            ctx.stroke();
+
+            // Anchor motif (Bottom-Left)
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(2, size * 0.02);
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.19, h * 0.2);
+            ctx.lineTo(-w * 0.19, h * 0.39);
+            ctx.moveTo(-w * 0.27, h * 0.26);
+            ctx.lineTo(-w * 0.11, h * 0.26);
+            ctx.stroke();
+
+            // Stylized Essex Seaxes / Waves (Bottom-Right)
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(w * 0.1, h * 0.22, size * 0.2, size * 0.045);
+            ctx.fillRect(w * 0.12, h * 0.3, size * 0.16, size * 0.045);
+
+            // Header Text
+            ctx.fillStyle = '#0f1c3f';
+            ctx.font = `900 ${Math.round(size * 0.135)}px 'Inter', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('SOUTHEND', 0, -h * 0.39);
+            ctx.font = `800 ${Math.round(size * 0.105)}px 'Inter', sans-serif`;
+            ctx.fillText('UNITED FC', 0, -h * 0.29);
+
+            ctx.restore();
+
+            // Shield Gold & White Outer Borders
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = Math.max(4, size * 0.04);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Draw Yellow Errea Double-Diamond Logo
+        function drawErreaLogo(ctx, cx, cy, size, color = '#facc15', withWordmark = true) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.fillStyle = color;
+
+            const dw = size * 0.42;
+            const dh = size * 0.32;
+
+            // Left pointed chevron diamond
+            ctx.beginPath();
+            ctx.moveTo(-dw, 0);
+            ctx.lineTo(-dw * 0.12, -dh);
+            ctx.lineTo(-dw * 0.02, -dh * 0.45);
+            ctx.lineTo(-dw * 0.48, 0);
+            ctx.lineTo(-dw * 0.02, dh * 0.45);
+            ctx.lineTo(-dw * 0.12, dh);
+            ctx.closePath();
+            ctx.fill();
+
+            // Right pointed chevron diamond
+            ctx.beginPath();
+            ctx.moveTo(dw, 0);
+            ctx.lineTo(dw * 0.12, -dh);
+            ctx.lineTo(dw * 0.02, -dh * 0.45);
+            ctx.lineTo(dw * 0.48, 0);
+            ctx.lineTo(dw * 0.02, dh * 0.45);
+            ctx.lineTo(dw * 0.12, dh);
+            ctx.closePath();
+            ctx.fill();
+
+            if (withWordmark) {
+                ctx.font = `800 ${Math.round(size * 0.34)}px 'Inter', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText('erreà', 0, dh * 1.05);
+            }
+            ctx.restore();
+        }
+
+        // Draw c2c Main Shirt Sponsor Logo
+        function drawC2CLogo(ctx, cx, cy, scale = 1) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            // Stylized geometric white c2c mark seen in Photo 3
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Left 'c'
+            ctx.font = '800 320px "Inter", sans-serif';
+            ctx.fillText('c', -205, 5);
+
+            // Center larger curved '2'
+            ctx.font = '900 385px "Inter", sans-serif';
+            ctx.fillText('2', 0, -4);
+
+            // Right 'c'
+            ctx.font = '800 320px "Inter", sans-serif';
+            ctx.fillText('c', 205, 5);
+
+            ctx.restore();
+        }
+
+        // 1A. Generate 2048x2048 Southend Front Kit Texture
+        function generateSouthendKitFrontTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2048;
+            canvas.height = 2048;
+            const ctx = canvas.getContext('2d');
+
+            createNavyMarbledBase(ctx, 2048, 2048);
+
+            // Yellow side trim piping
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(0, 0, 38, 2048);
+            ctx.fillRect(2010, 0, 38, 2048);
+
+            // Yellow V-neck collar trim at top center
+            ctx.save();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.moveTo(640, 0);
+            ctx.lineTo(1408, 0);
+            ctx.lineTo(1024, 210);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#0f1b38';
+            ctx.beginPath();
+            ctx.moveTo(710, 0);
+            ctx.lineTo(1338, 0);
+            ctx.lineTo(1024, 150);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Right Chest (Viewer Left, u ~ 0.30): Yellow Errea Logo
+            drawErreaLogo(ctx, 595, 455, 195, '#facc15', true);
+
+            // Left Chest (Viewer Right, u ~ 0.70): Southend United FC Shield
+            drawSouthendCrest(ctx, 1445, 470, 240);
+
+            // Main Front Sponsor: c2c
+            drawC2CLogo(ctx, 1024, 965, 1.05);
+
+            // Subtle lower hem stitching
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([18, 12]);
+            ctx.beginPath();
+            ctx.moveTo(45, 1960);
+            ctx.lineTo(2003, 1960);
+            ctx.stroke();
+
+            return canvas;
+        }
+
+        // 1B. Generate 2048x2048 Southend Back Kit Texture ("SAMMY" + "#1")
+        function generateSouthendKitBackTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2048;
+            canvas.height = 2048;
+            const ctx = canvas.getContext('2d');
+
+            createNavyMarbledBase(ctx, 2048, 2048);
+
+            // Yellow side trim piping matching front
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(0, 0, 38, 2048);
+            ctx.fillRect(2010, 0, 38, 2048);
+
+            // Yellow back collar stripe
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(620, 0, 808, 48);
+
+            // Small "1906" club heritage print at upper nape
+            ctx.fillStyle = '#facc15';
+            ctx.font = '800 54px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('EST. 1906', 1024, 150);
+
+            // Arched / Bold "SAMMY" lettering
+            ctx.save();
+            ctx.font = '900 235px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 18;
+            ctx.strokeStyle = '#091124';
+            ctx.strokeText('SAMMY', 1024, 435);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('SAMMY', 1024, 435);
+            ctx.restore();
+
+            // Large Squad Number "1" with yellow outline & SUFC crest accent at base
+            ctx.save();
+            ctx.font = '900 840px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 26;
+            ctx.strokeStyle = '#facc15';
+            ctx.strokeText('1', 1024, 1145);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('1', 1024, 1145);
+            ctx.restore();
+
+            drawSouthendCrest(ctx, 1024, 1505, 115);
+
+            return canvas;
+        }
+
+        // 1C. Generate 512x512 Sleeve Texture (Navy + Yellow Cuff + D2 Design & Build Patch)
+        function generateSleeveD2Texture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            createNavyMarbledBase(ctx, 512, 512);
+
+            // Upper shoulder Errea diamond
+            drawErreaLogo(ctx, 256, 90, 82, '#facc15', false);
+
+            // White-bordered D2 Design & Build patch (centered on outer sleeve)
+            ctx.save();
+            ctx.translate(256, 285);
+            ctx.fillStyle = '#0f1c3f';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 8;
+            fillRoundRect(ctx, -92, -74, 184, 148, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 72px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('D2', 0, -14);
+
+            ctx.font = '700 18px "Inter", sans-serif';
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText('DESIGN & BUILD', 0, 44);
+            ctx.restore();
+
+            // Bold yellow sleeve cuff band at bottom
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(0, 438, 512, 74);
+
+            return canvas;
+        }
+
+        // 1D. Generate 512x512 Shrimp Plush Fleece Texture
+        function generateShrimpPlushTexture(baseHex, darkHex, lightHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = baseHex;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Soft plush fleece grain strokes
+            for (let i = 0; i < 16000; i++) {
+                const x = Math.random() * 512;
+                const y = Math.random() * 512;
+                const len = 5 + Math.random() * 10;
+                const ang = Math.random() * Math.PI * 2;
+                ctx.strokeStyle = (i % 2 === 0) ? darkHex : lightHex;
+                ctx.globalAlpha = 0.22;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1.0;
+            return canvas;
+        }
+
+        // ============================================================================
+        // 2. THREE.JS SCENE, LIGHTING & CAMERA SETUP
+        // ============================================================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x060b16);
+        scene.fog = new THREE.FogExp2(0x060b16, 0.03);
+
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.48, 4.15);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.target.set(0, 1.12, 0);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.maxPolarAngle = Math.PI * 0.52;
+        controls.minDistance = 0.85;
+        controls.maxDistance = 12;
+
+        // Roots Hall Lighting Setup
+        const ambientLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.88);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.32);
+        sunLight.position.set(4.5, 8.5, 5.0);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 20;
+        const sd = 2.6;
+        sunLight.shadow.camera.left = -sd;
+        sunLight.shadow.camera.right = sd;
+        sunLight.shadow.camera.top = sd;
+        sunLight.shadow.camera.bottom = -sd;
+        sunLight.shadow.bias = -0.0005;
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.72);
+        rimLight.position.set(-4.5, 4.0, -4.5);
+        scene.add(rimLight);
+
+        const backFillLight = new THREE.DirectionalLight(0xffffff, 0.62);
+        backFillLight.position.set(0, 3.0, -5.0);
+        scene.add(backFillLight);
+
+        // ============================================================================
+        // 3. MATERIALS & HIGH-RES TEXTURE BINDING
+        // ============================================================================
+        const kitFrontCanvas = generateSouthendKitFrontTexture();
+        const kitBackCanvas = generateSouthendKitBackTexture();
+        const sleeveCanvas = generateSleeveD2Texture();
+        const shrimpPlushCanvas = generateShrimpPlushTexture('#f4bca8', '#e3a28c', '#fce0d6');
+
+        // Modal Preview Pre-population
+        document.getElementById('preview-kit-front').src = kitFrontCanvas.toDataURL('image/png');
+        document.getElementById('dl-kit-front').href = kitFrontCanvas.toDataURL('image/png');
+        document.getElementById('preview-kit-back').src = kitBackCanvas.toDataURL('image/png');
+        document.getElementById('dl-kit-back').href = kitBackCanvas.toDataURL('image/png');
+        document.getElementById('preview-sleeve').src = sleeveCanvas.toDataURL('image/png');
+        document.getElementById('dl-sleeve').href = sleeveCanvas.toDataURL('image/png');
+
+        const texKitFront = new THREE.CanvasTexture(kitFrontCanvas);
+        texKitFront.encoding = THREE.sRGBEncoding;
+        texKitFront.anisotropy = 8;
+
+        const texKitBack = new THREE.CanvasTexture(kitBackCanvas);
+        texKitBack.encoding = THREE.sRGBEncoding;
+        texKitBack.anisotropy = 8;
+
+        const texSleeve = new THREE.CanvasTexture(sleeveCanvas);
+        texSleeve.encoding = THREE.sRGBEncoding;
+        texSleeve.anisotropy = 8;
+
+        const texShrimpPlush = new THREE.CanvasTexture(shrimpPlushCanvas);
+        texShrimpPlush.wrapS = texShrimpPlush.wrapT = THREE.RepeatWrapping;
+        texShrimpPlush.repeat.set(3, 3);
+        texShrimpPlush.encoding = THREE.sRGBEncoding;
+
+        function srgbColor(hex) {
+            return new THREE.Color(hex).convertSRGBToLinear();
+        }
+
+        const unifiedShrimpPlushMat = new THREE.MeshStandardMaterial({
+            map: texShrimpPlush,
+            bumpMap: texShrimpPlush,
+            bumpScale: 0.01,
+            roughness: 0.87,
+            metalness: 0.02
+        });
+
+        const materials = {
+            shrimpHead: unifiedShrimpPlushMat,
+            shrimpSnout: unifiedShrimpPlushMat,
+            shrimpLimb: unifiedShrimpPlushMat,
+            shrimpClawCleft: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xe0a08b),
+                roughness: 0.9
+            }),
+            mouthInside: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x28050b),
+                roughness: 0.94
+            }),
+            tongueRed: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xd92638),
+                roughness: 0.68
+            }),
+            velvetBlack: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x111216),
+                roughness: 0.65,
+                metalness: 0.05
+            }),
+            eyeWhite: new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                roughness: 0.16,
+                metalness: 0.04
+            }),
+            eyePupil: new THREE.MeshStandardMaterial({
+                color: 0x050507,
+                roughness: 0.08,
+                metalness: 0.1
+            }),
+            kitFrontMat: new THREE.MeshStandardMaterial({
+                map: texKitFront,
+                roughness: 0.78,
+                metalness: 0.04
+            }),
+            kitBackMat: new THREE.MeshStandardMaterial({
+                map: texKitBack,
+                roughness: 0.78,
+                metalness: 0.04
+            }),
+            sleeveMat: new THREE.MeshStandardMaterial({
+                map: texSleeve,
+                roughness: 0.78,
+                metalness: 0.04
+            }),
+            sufcNavy: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x111e40),
+                roughness: 0.82,
+                metalness: 0.04
+            }),
+            sufcYellow: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xfacc15),
+                roughness: 0.62,
+                metalness: 0.05
+            }),
+            shoeBlue: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x1644b8),
+                roughness: 0.56,
+                metalness: 0.06
+            }),
+            shoeWhite: new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                roughness: 0.45,
+                metalness: 0.04
+            }),
+            shoeSole: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x0f172a),
+                roughness: 0.88
+            })
+        };
+
+        // ============================================================================
+        // 4. BUILDING SAMMY THE SHRIMP + EXACT FM27 C#-PLUGIN RIG HIERARCHY
+        // ============================================================================
+        const mascotRoot = new THREE.Group();
+        mascotRoot.name = "mascotRoot";
+        scene.add(mascotRoot);
+
+        const REQUIRED_RIG_NODES = [
+            "Rig_Pelvis",
+            "Rig_Torso",
+            "Rig_Head",
+            "Rig_Shoulder_L",
+            "Rig_Elbow_L",
+            "Rig_Hand_L",
+            "Rig_Shoulder_R",
+            "Rig_Elbow_R",
+            "Rig_Hand_R",
+            "Rig_Hip_L",
+            "Rig_Knee_L",
+            "Rig_Ankle_L",
+            "Rig_Hip_R",
+            "Rig_Knee_R",
+            "Rig_Ankle_R",
+            "Rig_Tail"
+        ];
+
+        const rig = {
+            pelvis: new THREE.Group(),
+            torso: new THREE.Group(),
+            headGroup: new THREE.Group(),
+            leftShoulder: new THREE.Group(),
+            leftElbow: new THREE.Group(),
+            leftHand: new THREE.Group(),
+            rightShoulder: new THREE.Group(),
+            rightElbow: new THREE.Group(),
+            rightHand: new THREE.Group(),
+            leftHip: new THREE.Group(),
+            leftKnee: new THREE.Group(),
+            leftAnkle: new THREE.Group(),
+            rightHip: new THREE.Group(),
+            rightKnee: new THREE.Group(),
+            rightAnkle: new THREE.Group(),
+            tailGroup: new THREE.Group()
+        };
+
+        rig.pelvis.name = "Rig_Pelvis";
+        rig.torso.name = "Rig_Torso";
+        rig.headGroup.name = "Rig_Head";
+        rig.leftShoulder.name = "Rig_Shoulder_L";
+        rig.leftElbow.name = "Rig_Elbow_L";
+        rig.leftHand.name = "Rig_Hand_L";
+        rig.rightShoulder.name = "Rig_Shoulder_R";
+        rig.rightElbow.name = "Rig_Elbow_R";
+        rig.rightHand.name = "Rig_Hand_R";
+        rig.leftHip.name = "Rig_Hip_L";
+        rig.leftKnee.name = "Rig_Knee_L";
+        rig.leftAnkle.name = "Rig_Ankle_L";
+        rig.rightHip.name = "Rig_Hip_R";
+        rig.rightKnee.name = "Rig_Knee_R";
+        rig.rightAnkle.name = "Rig_Ankle_R";
+        rig.tailGroup.name = "Rig_Tail";
+
+        // Exact Hierarchy & Standard Positions
+        rig.pelvis.position.set(0, 0.88, 0);
+        mascotRoot.add(rig.pelvis);
+
+        rig.torso.position.set(0, 0.06, 0);
+        rig.pelvis.add(rig.torso);
+
+        // ----------------------------------------------------------------------------
+        // 4A. TORSO: SOUTHEND UNITED NAVY & YELLOW ERREA HOME JERSEY
+        // ----------------------------------------------------------------------------
+        function torsoRadiusAt(v, isFront) {
+            // Trim athletic mascot silhouette matching Sammy's slimmer build
+            const waist = 1.0 - Math.sin(v * Math.PI) * 0.045;
+            const chest = v > 0.45 ? Math.sin((v - 0.45) * Math.PI * 1.4) * 0.018 : 0;
+            return {
+                rx: 0.235 * waist + chest * 0.4,
+                rz: 0.19 * waist + (isFront ? chest * 0.7 : chest * 0.25)
+            };
+        }
+
+        function buildSouthendTorso() {
+            const torsoH = 0.58;
+            const centerY = 0.27;
+
+            // Inner solid navy core (strictly smaller than front/back shells to prevent z-fighting)
+            const coreGeo = new THREE.CylinderGeometry(0.165, 0.155, torsoH * 0.96, 32, 8);
+            coreGeo.scale(1.06, 1.0, 0.86);
+            const coreMesh = new THREE.Mesh(coreGeo, materials.sufcNavy);
+            coreMesh.position.set(0, centerY, 0);
+            coreMesh.castShadow = false;
+            coreMesh.receiveShadow = true;
+            rig.torso.add(coreMesh);
+
+            // Front Jersey Shell (180° around +Z, UV left-to-right matches canvas X)
+            const frontGeo = new THREE.PlaneGeometry(1, torsoH, 36, 24);
+            const fPos = frontGeo.attributes.position;
+            const fUV = frontGeo.attributes.uv;
+            for (let i = 0; i < fPos.count; i++) {
+                const u = fUV.getX(i);
+                const v = fUV.getY(i);
+                const ang = -Math.PI / 2 + u * Math.PI; // -pi/2 (-X) to +pi/2 (+X) across +Z
+                const { rx, rz } = torsoRadiusAt(v, true);
+                const x = Math.sin(ang) * rx;
+                const z = Math.cos(ang) * rz;
+                const y = (v - 0.5) * torsoH + centerY;
+                fPos.setXYZ(i, x, y, z);
+            }
+            frontGeo.computeVertexNormals();
+            const frontMesh = new THREE.Mesh(frontGeo, materials.kitFrontMat);
+            frontMesh.castShadow = true;
+            frontMesh.receiveShadow = true;
+            rig.torso.add(frontMesh);
+
+            // Back Jersey Shell (180° around -Z, UV left-to-right matches viewing from -Z)
+            const backGeo = new THREE.PlaneGeometry(1, torsoH, 36, 24);
+            const bPos = backGeo.attributes.position;
+            const bUV = backGeo.attributes.uv;
+            for (let i = 0; i < bPos.count; i++) {
+                const u = bUV.getX(i);
+                const v = bUV.getY(i);
+                const ang = Math.PI / 2 + u * Math.PI; // +pi/2 (+X) through pi (-Z) to 3pi/2 (-X)
+                const { rx, rz } = torsoRadiusAt(v, false);
+                const x = Math.sin(ang) * rx;
+                const z = Math.cos(ang) * rz;
+                const y = (v - 0.5) * torsoH + centerY;
+                bPos.setXYZ(i, x, y, z);
+            }
+            backGeo.computeVertexNormals();
+            const backMesh = new THREE.Mesh(backGeo, materials.kitBackMat);
+            backMesh.castShadow = true;
+            backMesh.receiveShadow = true;
+            rig.torso.add(backMesh);
+
+            // Top Shoulder Seam Cap (Navy, tucked cleanly inside top collar rim)
+            const shoulderCapGeo = new THREE.SphereGeometry(0.215, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.45);
+            shoulderCapGeo.scale(1.04, 0.22, 0.82);
+            const shoulderCap = new THREE.Mesh(shoulderCapGeo, materials.sufcNavy);
+            shoulderCap.position.set(0, 0.535, 0);
+            rig.torso.add(shoulderCap);
+
+            // Bright Yellow Crew/V Collar Rim
+            const collarGeo = new THREE.TorusGeometry(0.145, 0.022, 12, 32);
+            collarGeo.rotateX(Math.PI / 2);
+            collarGeo.scale(1.05, 1.0, 0.92);
+            const collar = new THREE.Mesh(collarGeo, materials.sufcYellow);
+            collar.position.set(0, 0.56, 0.015);
+            rig.torso.add(collar);
+        }
+        buildSouthendTorso();
+
+        // ----------------------------------------------------------------------------
+        // 4B. HEAD: PEAR-SHAPED SHRIMP HEAD, UPTURNED SNOUT, SMILE, GOOGLY EYES & ANTENNAE
+        // ----------------------------------------------------------------------------
+        rig.headGroup.position.set(0, 0.72, 0.02);
+        rig.torso.add(rig.headGroup);
+
+        function buildSammyHead() {
+            // 1. Plush Shrimp Neck Transition into Slimmer Collar
+            const neckGeo = new THREE.CylinderGeometry(0.122, 0.136, 0.14, 24);
+            const neck = new THREE.Mesh(neckGeo, materials.shrimpHead);
+            neck.position.set(0, -0.135, -0.015);
+            neck.castShadow = true;
+            rig.headGroup.add(neck);
+
+            // Compact Teardrop Cranium + Tucked Face Plane + Long Projecting Shrimp Rostrum
+            const HEAD_R = 0.265;
+            const HEAD_Y_CENTER = 0.068;
+            const HEAD_Y_SCALE = 0.96;
+
+            function pearWidthFactor(ny) {
+                const t = Math.max(0, Math.min(1, (ny + 0.45) / 1.25));
+                const smooth = t * t * (3 - 2 * t);
+                return 0.92 - smooth * 0.28;
+            }
+
+            function crownShiftZ(ny) {
+                if (ny <= 0.15) return 0;
+                return Math.pow((ny - 0.15) / 0.85, 1.35) * 0.035;
+            }
+
+            function backZScale(ny) {
+                const dome = Math.exp(-Math.pow((ny + 0.18) / 0.65, 2));
+                return 0.66 + 0.48 * dome;
+            }
+
+            function mapHeadY(y0, z0) {
+                const ny = Math.max(-1, Math.min(1, y0 / HEAD_R));
+                let y = y0 * HEAD_Y_SCALE;
+                if (ny > 0.62) {
+                    y -= (ny - 0.62) * 0.175;
+                } else if (ny < -0.72) {
+                    const frontWeight = z0 > 0 ? Math.min(1, z0 / (HEAD_R * 0.25)) : 0;
+                    y -= (ny + 0.72) * 0.115 * frontWeight;
+                }
+                return y;
+            }
+
+            function invertHeadY0(yRig) {
+                const y = yRig - HEAD_Y_CENTER;
+                const yTopThresh = 0.62 * HEAD_R * HEAD_Y_SCALE;
+                const yBotThresh = -0.72 * HEAD_R * HEAD_Y_SCALE;
+                let y0;
+                if (y > yTopThresh) {
+                    const slope = HEAD_Y_SCALE - 0.175 / HEAD_R;
+                    y0 = (y - 0.62 * 0.175) / slope;
+                } else if (y < yBotThresh) {
+                    const slope = HEAD_Y_SCALE - 0.115 / HEAD_R;
+                    y0 = (y + 0.72 * 0.115) / slope;
+                } else {
+                    y0 = y / HEAD_Y_SCALE;
+                }
+                return Math.max(-HEAD_R * 0.99, Math.min(HEAD_R * 0.99, y0));
+            }
+
+            function noseOffsetAt(x, yRig) {
+                if (yRig <= -0.005 || yRig >= 0.225 || Math.abs(x) >= 0.112) {
+                    return { dz: 0, dy: 0 };
+                }
+                const wx = Math.pow(Math.cos((x / 0.112) * Math.PI * 0.5), 1.12);
+                const t = (yRig + 0.005) / 0.230;
+                const wy = Math.pow(Math.sin(t * Math.PI), 0.68) * (0.68 + 0.52 * t);
+                return {
+                    dz: wx * wy * 0.265,
+                    dy: wx * wy * 0.048
+                };
+            }
+
+            function getHeadFrontZ(x, yRig) {
+                const y0 = invertHeadY0(yRig);
+                const ny = Math.max(-1, Math.min(1, y0 / HEAD_R));
+                const x0 = x / pearWidthFactor(ny);
+                const z0 = Math.sqrt(Math.max(0.0001, HEAD_R * HEAD_R - x0 * x0 - y0 * y0));
+                const zScale = 0.68 - ny * 0.08;
+                const { dz } = noseOffsetAt(x, yRig);
+                return z0 * zScale + crownShiftZ(ny) + dz;
+            }
+
+            // 2. Compact Teardrop Head Core + Rounded Rear Cranium Dome + Long Overhanging Snout
+            const headGeo = new THREE.SphereGeometry(HEAD_R, 96, 96);
+            const hPos = headGeo.attributes.position;
+            for (let i = 0; i < hPos.count; i++) {
+                const x0 = hPos.getX(i);
+                const y0 = hPos.getY(i);
+                const z0 = hPos.getZ(i);
+
+                const ny = Math.max(-1, Math.min(1, y0 / HEAD_R));
+                let x = x0 * pearWidthFactor(ny);
+                let y = mapHeadY(y0, z0);
+                // Tucked front face plane + compact rounded rear dome
+                const zScale = z0 >= 0 ? (0.68 - ny * 0.08) : backZScale(ny);
+                let z = z0 * zScale + crownShiftZ(ny);
+
+                const yRig = y + HEAD_Y_CENTER;
+                if (z0 > 0) {
+                    const { dz, dy } = noseOffsetAt(x, yRig);
+                    z += dz;
+                    y += dy;
+                }
+
+                hPos.setXYZ(i, x, y, z);
+            }
+            headGeo.computeVertexNormals();
+
+            const headMesh = new THREE.Mesh(headGeo, materials.shrimpHead);
+            headMesh.position.set(0, HEAD_Y_CENTER, 0.0);
+            headMesh.castShadow = true;
+            headMesh.receiveShadow = true;
+            rig.headGroup.add(headMesh);
+
+            // Two Signature Rostrum Dorsal Teeth / Flaps spaced along the top ridge of the long snout
+            [
+                { y: 0.229, z: 0.248, rotX: -0.25 },
+                { y: 0.222, z: 0.328, rotX: -0.35 }
+            ].forEach(tooth => {
+                const flap = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 14), materials.shrimpHead);
+                flap.scale.set(0.85, 0.55, 1.85);
+                flap.rotation.x = tooth.rotX;
+                flap.position.set(0, tooth.y, tooth.z);
+                flap.castShadow = true;
+                rig.headGroup.add(flap);
+            });
+
+            // 3. Deep V-Shaped Laughing Mouth tucked neatly under the Long Snout Base
+            const mouthGeo = new THREE.PlaneGeometry(1, 1, 24, 24);
+            const mPos = mouthGeo.attributes.position;
+            const mUV = mouthGeo.attributes.uv;
+            for (let i = 0; i < mPos.count; i++) {
+                const u = mUV.getX(i);
+                const v = mUV.getY(i);
+                const sx = 2 * u - 1;
+                const halfW = 0.005 + 0.123 * Math.pow(v, 0.82);
+                const x = sx * halfW;
+                const yTop = -0.022 + 0.054 * Math.pow(Math.abs(x) / 0.128, 1.55);
+                const yBot = -0.142;
+                const y = yBot + v * (yTop - yBot);
+                const z = getHeadFrontZ(x, y) + 0.0045;
+                mPos.setXYZ(i, x, y, z);
+            }
+            mouthGeo.computeVertexNormals();
+            const mouthMesh = new THREE.Mesh(mouthGeo, materials.mouthInside);
+            rig.headGroup.add(mouthMesh);
+
+            // 4. Bilobed Heart-Topped Red Felt Tongue nestled cleanly in bottom V-apex
+            const tongueGeo = new THREE.PlaneGeometry(1, 1, 20, 16);
+            const tgPos = tongueGeo.attributes.position;
+            const tgUV = tongueGeo.attributes.uv;
+            for (let i = 0; i < tgPos.count; i++) {
+                const u = tgUV.getX(i);
+                const v = tgUV.getY(i);
+                const sx = 2 * u - 1;
+                const halfW = 0.004 + 0.048 * Math.pow(v, 0.82);
+                const x = sx * halfW;
+                const yTopT = -0.098 + 0.016 * Math.sin(Math.abs(sx) * Math.PI);
+                const yBotT = -0.138;
+                const y = yBotT + v * (yTopT - yBotT);
+                const z = getHeadFrontZ(x, y) + 0.008;
+                tgPos.setXYZ(i, x, y, z);
+            }
+            tongueGeo.computeVertexNormals();
+            const tongueMesh = new THREE.Mesh(tongueGeo, materials.tongueRed);
+            rig.headGroup.add(tongueMesh);
+
+            // Crisp Dark Upper & Lower V-Mouth Outline (Densified points hugging getHeadFrontZ)
+            const upperSmilePts = [];
+            for (let k = 0; k <= 16; k++) {
+                const sx = -1 + (k / 16) * 2;
+                const x = sx * 0.128;
+                const y = -0.022 + 0.054 * Math.pow(Math.abs(sx), 1.55);
+                upperSmilePts.push(new THREE.Vector3(x, y, getHeadFrontZ(x, y) + 0.006));
+            }
+            rig.headGroup.add(new THREE.Mesh(
+                new THREE.TubeGeometry(new THREE.CatmullRomCurve3(upperSmilePts), 28, 0.0050, 10, false),
+                materials.velvetBlack
+            ));
+
+            const lowerSmilePts = [];
+            for (let k = 0; k <= 24; k++) {
+                const t = k / 24;
+                const sideSign = t <= 0.5 ? -1 : 1;
+                const v = t <= 0.5 ? (1.0 - t * 2) : ((t - 0.5) * 2);
+                const x = sideSign * (0.005 + 0.123 * Math.pow(v, 0.82));
+                const yTop = -0.022 + 0.054 * Math.pow(Math.abs(x) / 0.128, 1.55);
+                const y = -0.142 + v * (yTop - (-0.142));
+                lowerSmilePts.push(new THREE.Vector3(x, y, getHeadFrontZ(x, y) + 0.006));
+            }
+            rig.headGroup.add(new THREE.Mesh(
+                new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lowerSmilePts), 32, 0.0050, 10, false),
+                materials.velvetBlack
+            ));
+
+            // Small T-Tick Smile Creases at Outer Mouth Corners
+            [-1, 1].forEach(side => {
+                const x1 = side * 0.135;
+                const y1 = 0.039;
+                const x2 = side * 0.121;
+                const y2 = 0.023;
+                const tickPts = [
+                    new THREE.Vector3(x1, y1, getHeadFrontZ(x1, y1) + 0.005),
+                    new THREE.Vector3(x2, y2, getHeadFrontZ(x2, y2) + 0.005)
+                ];
+                rig.headGroup.add(new THREE.Mesh(
+                    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tickPts), 8, 0.0040, 8, false),
+                    materials.velvetBlack
+                ));
+            });
+
+            // 5. Large Bulging White Dome Eyes directly above the collar line behind snout bridge
+            [-1, 1].forEach(side => {
+                const eyeGroup = new THREE.Group();
+                eyeGroup.position.set(side * 0.078, 0.235, 0.118);
+                eyeGroup.rotation.y = side * 0.22;
+                eyeGroup.rotation.x = -0.14;
+
+                const scleraGeo = new THREE.SphereGeometry(0.072, 28, 28);
+                scleraGeo.scale(0.95, 1.12, 0.84);
+                const sclera = new THREE.Mesh(scleraGeo, materials.eyeWhite);
+                sclera.castShadow = true;
+                eyeGroup.add(sclera);
+
+                const pupilGeo = new THREE.SphereGeometry(0.046, 24, 24);
+                pupilGeo.scale(0.92, 1.02, 0.56);
+                const pupil = new THREE.Mesh(pupilGeo, materials.eyePupil);
+                pupil.position.set(-side * 0.006, -0.004, 0.043);
+                eyeGroup.add(pupil);
+
+                const catchGeo = new THREE.SphereGeometry(0.012, 12, 12);
+                catchGeo.scale(1.0, 1.1, 0.5);
+                const catchLight = new THREE.Mesh(catchGeo, materials.eyeWhite);
+                catchLight.position.set(-side * 0.006 + 0.012, 0.014, 0.064);
+                eyeGroup.add(catchLight);
+
+                rig.headGroup.add(eyeGroup);
+            });
+
+            // 6. Low-Swept Curved Crown Antennae hugging cleanly over the rear head
+            [-1, 1].forEach(side => {
+                const antennaPts = [
+                    new THREE.Vector3(side * 0.018, 0.258, 0.035),
+                    new THREE.Vector3(side * 0.040, 0.332, -0.035),
+                    new THREE.Vector3(side * 0.082, 0.335, -0.145),
+                    new THREE.Vector3(side * 0.122, 0.268, -0.255)
+                ];
+                const antCurve = new THREE.CatmullRomCurve3(antennaPts);
+                const antGeo = new THREE.TubeGeometry(antCurve, 26, 0.020, 16, false);
+
+                // Taper antennae smoothly from base to tip
+                const aPos = antGeo.attributes.position;
+                const aSegs = 26;
+                const aRad = 16;
+                for (let i = 0; i <= aSegs; i++) {
+                    const t = i / aSegs;
+                    const c = antCurve.getPointAt(t);
+                    const s = 1.06 - t * 0.42;
+                    for (let j = 0; j <= aRad; j++) {
+                        const idx = i * (aRad + 1) + j;
+                        aPos.setXYZ(
+                            idx,
+                            c.x + (aPos.getX(idx) - c.x) * s,
+                            c.y + (aPos.getY(idx) - c.y) * s,
+                            c.z + (aPos.getZ(idx) - c.z) * s
+                        );
+                    }
+                }
+                antGeo.computeVertexNormals();
+                const antennaMesh = new THREE.Mesh(antGeo, materials.shrimpHead);
+                antennaMesh.castShadow = true;
+                rig.headGroup.add(antennaMesh);
+
+                // Rounded tip cap
+                const tipCap = new THREE.Mesh(new THREE.SphereGeometry(0.012, 14, 14), materials.shrimpHead);
+                tipCap.position.set(side * 0.122, 0.268, -0.255);
+                rig.headGroup.add(tipCap);
+            });
+        }
+        buildSammyHead();
+
+        // ----------------------------------------------------------------------------
+        // 4C. ARMS: NAVY/YELLOW ERREA SLEEVES (D2 PATCH), RIBBED LIMBS & PINCER CLAWS
+        // ----------------------------------------------------------------------------
+        function buildArmAndClaw(isLeft) {
+            const side = isLeft ? 1 : -1;
+            const shoulder = isLeft ? rig.leftShoulder : rig.rightShoulder;
+            const elbow = isLeft ? rig.leftElbow : rig.rightElbow;
+            const hand = isLeft ? rig.leftHand : rig.rightHand;
+
+            shoulder.position.set(side * 0.242, 0.48, 0);
+            rig.torso.add(shoulder);
+
+            // Short Navy Errea Kit Sleeve with D2 patch & Yellow Cuff
+            const sleeveGeo = new THREE.CylinderGeometry(0.094, 0.106, 0.22, 24);
+            // Rotate sleeve UV so the D2 patch faces outward (+X on left, -X on right)
+            sleeveGeo.rotateY(isLeft ? Math.PI * 0.5 : -Math.PI * 0.5);
+            const sleeve = new THREE.Mesh(sleeveGeo, materials.sleeveMat);
+            sleeve.position.set(0, -0.09, 0);
+            sleeve.castShadow = true;
+            shoulder.add(sleeve);
+
+            // Shoulder Cap Sphere so sleeve merges seamlessly into slimmer torso
+            const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.096, 18, 16), materials.sufcNavy);
+            shCap.position.set(-side * 0.012, 0.01, 0);
+            shCap.scale.set(1.0, 0.85, 0.95);
+            shoulder.add(shCap);
+
+            // Ribbed Salmon-Pink Plush Upper Arm inside sleeve
+            const upperArmGeo = new THREE.CylinderGeometry(0.076, 0.070, 0.28, 22, 12);
+            const uPos = upperArmGeo.attributes.position;
+            for (let i = 0; i < uPos.count; i++) {
+                const y = uPos.getY(i);
+                const rib = 1.0 + Math.sin(y * 55.0) * 0.05;
+                uPos.setX(i, uPos.getX(i) * rib);
+                uPos.setZ(i, uPos.getZ(i) * rib);
+            }
+            upperArmGeo.computeVertexNormals();
+            const upperArm = new THREE.Mesh(upperArmGeo, materials.shrimpLimb);
+            upperArm.position.set(0, -0.15, 0);
+            upperArm.castShadow = true;
+            shoulder.add(upperArm);
+
+            // Elbow Joint
+            elbow.position.set(0, -0.27, 0);
+            shoulder.add(elbow);
+
+            const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.072, 18, 18), materials.shrimpLimb);
+            elbow.add(elbowJoint);
+
+            // Ribbed Salmon-Pink Plush Forearm (Visible horizontal costume folds in Photo 1 & 3)
+            const forearmGeo = new THREE.CylinderGeometry(0.074, 0.068, 0.29, 24, 18);
+            const faPos = forearmGeo.attributes.position;
+            for (let i = 0; i < faPos.count; i++) {
+                const y = faPos.getY(i);
+                const wrinkle = 1.0 + Math.sin(y * 58.0) * 0.06;
+                faPos.setX(i, faPos.getX(i) * wrinkle);
+                faPos.setZ(i, faPos.getZ(i) * wrinkle);
+            }
+            forearmGeo.computeVertexNormals();
+            const forearm = new THREE.Mesh(forearmGeo, materials.shrimpLimb);
+            forearm.position.set(0, -0.145, 0);
+            forearm.castShadow = true;
+            elbow.add(forearm);
+
+            // Plush Wrist Cuff Collar
+            const wristCuffGeo = new THREE.TorusGeometry(0.072, 0.018, 12, 24);
+            wristCuffGeo.rotateX(Math.PI / 2);
+            const wristCuff = new THREE.Mesh(wristCuffGeo, materials.shrimpLimb);
+            wristCuff.position.set(0, -0.275, 0);
+            elbow.add(wristCuff);
+
+            // Hand Joint & Sleek Two-Part Streamlined Shrimp Mitten (Matches Sammy close-up!)
+            hand.position.set(0, -0.29, 0);
+            elbow.add(hand);
+
+            // Base Palm / Mitten Heel
+            const clawBaseGeo = new THREE.SphereGeometry(0.076, 22, 20);
+            clawBaseGeo.scale(0.95, 0.92, 0.56);
+            const clawBase = new THREE.Mesh(clawBaseGeo, materials.shrimpLimb);
+            clawBase.position.set(0, -0.045, 0);
+            clawBase.castShadow = true;
+            hand.add(clawBase);
+
+            // Main Sleek Pointed-Oval Mitten Paddle
+            const outerClawGeo = new THREE.SphereGeometry(0.076, 24, 24);
+            const ocPos = outerClawGeo.attributes.position;
+            for (let i = 0; i < ocPos.count; i++) {
+                let x = ocPos.getX(i);
+                let y = ocPos.getY(i);
+                let z = ocPos.getZ(i);
+
+                // Taper cleanly into a sleek closed teardrop prawn-mitten tip
+                y *= 1.88;
+                z *= 0.52;
+                const tipFactor = Math.max(0, -y / 0.14);
+                x *= 0.88 - tipFactor * 0.52;
+                x -= side * Math.pow(tipFactor, 1.4) * 0.018;
+
+                ocPos.setXYZ(i, x, y, z);
+            }
+            outerClawGeo.computeVertexNormals();
+            const outerClaw = new THREE.Mesh(outerClawGeo, materials.shrimpLimb);
+            outerClaw.position.set(side * 0.012, -0.142, 0);
+            outerClaw.rotation.z = side * 0.02;
+            outerClaw.castShadow = true;
+            hand.add(outerClaw);
+
+            // Inner Mitten Lobe sitting nearly flush against outer lobe with leaf seam crease
+            const thumbGroup = new THREE.Group();
+            thumbGroup.position.set(-side * 0.026, -0.065, 0.008);
+            thumbGroup.rotation.z = -side * 0.04;
+
+            const innerClawGeo = new THREE.SphereGeometry(0.044, 20, 20);
+            const icPos = innerClawGeo.attributes.position;
+            for (let i = 0; i < icPos.count; i++) {
+                let x = icPos.getX(i);
+                let y = icPos.getY(i);
+                let z = icPos.getZ(i);
+                y *= 1.72;
+                z *= 0.54;
+                const tipF = Math.max(0, -y / 0.074);
+                x *= 0.84 - tipF * 0.45;
+                x += side * Math.pow(tipF, 1.35) * 0.014;
+                icPos.setXYZ(i, x, y, z);
+            }
+            innerClawGeo.computeVertexNormals();
+            const innerClaw = new THREE.Mesh(innerClawGeo, materials.shrimpLimb);
+            innerClaw.position.set(0, -0.055, 0);
+            innerClaw.castShadow = true;
+            thumbGroup.add(innerClaw);
+
+            // Subtle vertical leaf-seam groove on front & back of closed mitten
+            [-1, 1].forEach(zSide => {
+                const seamPts = [
+                    new THREE.Vector3(-side * 0.012, -0.042, zSide * 0.036),
+                    new THREE.Vector3(-side * 0.015, -0.115, zSide * 0.032),
+                    new THREE.Vector3(-side * 0.010, -0.185, zSide * 0.020)
+                ];
+                hand.add(new THREE.Mesh(
+                    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seamPts), 12, 0.0032, 8, false),
+                    materials.shrimpClawCleft
+                ));
+            });
+
+            hand.add(thumbGroup);
+            hand.userData.pincerThumb = thumbGroup;
+        }
+        buildArmAndClaw(true);
+        buildArmAndClaw(false);
+
+        // ----------------------------------------------------------------------------
+        // 4D. NAVY SHORTS, SHRIMP TAIL, QUILTED LEGS, NAVY SOCKS & BLUE/WHITE TRAINERS
+        // ----------------------------------------------------------------------------
+        const shoeGroups = [];
+
+        function buildPelvisLegsAndTail() {
+            // Slimmer Navy Shorts Hip Block
+            const shortsHipGeo = new THREE.CylinderGeometry(0.218, 0.228, 0.21, 32);
+            shortsHipGeo.scale(1.06, 1.0, 0.86);
+            const shortsHip = new THREE.Mesh(shortsHipGeo, materials.sufcNavy);
+            shortsHip.position.set(0, -0.02, 0);
+            shortsHip.castShadow = true;
+            shortsHip.receiveShadow = true;
+            rig.pelvis.add(shortsHip);
+
+            // Keep empty Rig_Tail transform node attached to Rig_Pelvis for FMMascotMod.dll 16-node rig compatibility
+            // (Sammy the Shrimp costume has no visible rear tail)
+            rig.tailGroup.position.set(0, -0.06, -0.165);
+            rig.pelvis.add(rig.tailGroup);
+
+            // Left & Right Legs
+            [true, false].forEach(isLeft => {
+                const side = isLeft ? 1 : -1;
+                const hip = isLeft ? rig.leftHip : rig.rightHip;
+                const knee = isLeft ? rig.leftKnee : rig.rightKnee;
+                const ankle = isLeft ? rig.leftAnkle : rig.rightAnkle;
+
+                hip.position.set(side * 0.118, -0.08, 0);
+                rig.pelvis.add(hip);
+
+                // Slimmer Navy Football Shorts Leg
+                const shortLegGeo = new THREE.CylinderGeometry(0.116, 0.125, 0.34, 24);
+                const shortLeg = new THREE.Mesh(shortLegGeo, materials.sufcNavy);
+                shortLeg.position.set(0, -0.16, 0);
+                shortLeg.castShadow = true;
+                shortLeg.receiveShadow = true;
+                hip.add(shortLeg);
+
+                // Yellow Side Piping Stripe on Shorts (Matches Photo 3!)
+                const stripeGeo = new THREE.BoxGeometry(0.016, 0.27, 0.036);
+                const stripe = new THREE.Mesh(stripeGeo, materials.sufcYellow);
+                stripe.position.set(side * 0.118, -0.17, 0.0);
+                stripe.rotation.z = -side * 0.03;
+                hip.add(stripe);
+
+                // Yellow Short Hem Accent Chevron
+                const hemTrimGeo = new THREE.BoxGeometry(0.022, 0.042, 0.045);
+                const hemTrim = new THREE.Mesh(hemTrimGeo, materials.sufcYellow);
+                hemTrim.position.set(side * 0.116, -0.30, 0.036);
+                hip.add(hemTrim);
+
+                // Upper Quilted Pink Thigh peeking below shorts edge
+                const thighPeekGeo = new THREE.CylinderGeometry(0.096, 0.092, 0.08, 22, 6);
+                const tpPos = thighPeekGeo.attributes.position;
+                for (let i = 0; i < tpPos.count; i++) {
+                    const y = tpPos.getY(i);
+                    const rib = 1.0 + Math.sin(y * 70.0) * 0.055;
+                    tpPos.setX(i, tpPos.getX(i) * rib);
+                    tpPos.setZ(i, tpPos.getZ(i) * rib);
+                }
+                thighPeekGeo.computeVertexNormals();
+                const thighPeek = new THREE.Mesh(thighPeekGeo, materials.shrimpLimb);
+                thighPeek.position.set(0, -0.32, 0);
+                hip.add(thighPeek);
+
+                // Knee Joint
+                knee.position.set(0, -0.34, 0);
+                hip.add(knee);
+
+                // Quilted / Segmented Salmon-Pink Lower Leg (5 distinct plush rings matching Photo 1 & 3)
+                const calfGeo = new THREE.CylinderGeometry(0.094, 0.084, 0.24, 28, 24);
+                const cPos = calfGeo.attributes.position;
+                for (let i = 0; i < cPos.count; i++) {
+                    const y = cPos.getY(i);
+                    const quilt = 1.0 + Math.sin(y * 78.0) * 0.072;
+                    cPos.setX(i, cPos.getX(i) * quilt);
+                    cPos.setZ(i, cPos.getZ(i) * quilt);
+                }
+                calfGeo.computeVertexNormals();
+                const calf = new THREE.Mesh(calfGeo, materials.shrimpLimb);
+                calf.position.set(0, -0.11, 0);
+                calf.castShadow = true;
+                knee.add(calf);
+
+                // Folded Thick Dark Navy Football Sock & Turnover Cuff
+                const sockGeo = new THREE.CylinderGeometry(0.090, 0.086, 0.17, 26, 10);
+                const sPos = sockGeo.attributes.position;
+                for (let i = 0; i < sPos.count; i++) {
+                    const y = sPos.getY(i);
+                    const fold = 1.0 + Math.sin(y * 45.0) * 0.035;
+                    sPos.setX(i, sPos.getX(i) * fold);
+                    sPos.setZ(i, sPos.getZ(i) * fold);
+                }
+                sockGeo.computeVertexNormals();
+                const sock = new THREE.Mesh(sockGeo, materials.sufcNavy);
+                sock.position.set(0, -0.29, 0);
+                sock.castShadow = true;
+                knee.add(sock);
+
+                const sockTurnoverGeo = new THREE.TorusGeometry(0.088, 0.020, 12, 26);
+                sockTurnoverGeo.rotateX(Math.PI / 2);
+                const sockTurnover = new THREE.Mesh(sockTurnoverGeo, materials.sufcNavy);
+                sockTurnover.position.set(0, -0.215, 0);
+                sockTurnover.castShadow = true;
+                knee.add(sockTurnover);
+
+                // Ankle Joint & Oversized Royal Blue / White Mascot Trainer
+                ankle.position.set(0, -0.38, 0);
+                knee.add(ankle);
+
+                const shoeGroup = new THREE.Group();
+                ankle.add(shoeGroup);
+                shoeGroups.push(shoeGroup);
+
+                // Royal Blue Sneaker Upper (Slimmer trim width)
+                const shoeUpperGeo = new THREE.SphereGeometry(0.142, 28, 24);
+                shoeUpperGeo.scale(0.86, 0.66, 1.50);
+                const shoeUpper = new THREE.Mesh(shoeUpperGeo, materials.shoeBlue);
+                shoeUpper.position.set(0, -0.015, 0.065);
+                shoeUpper.castShadow = true;
+                shoeUpper.receiveShadow = true;
+                shoeGroup.add(shoeUpper);
+
+                // Blue Ankle Collar Tongue
+                const tongueGeo = new THREE.CylinderGeometry(0.084, 0.094, 0.07, 20);
+                const shoeTongue = new THREE.Mesh(tongueGeo, materials.shoeBlue);
+                shoeTongue.position.set(0, 0.035, 0.035);
+                shoeTongue.rotation.x = 0.25;
+                shoeGroup.add(shoeTongue);
+
+                // 3 Crisp Angled White Stripes Proud of Shoe Upper Flanks (Photo 1!)
+                const shoeAx = 0.142 * 0.86;
+                const shoeAz = 0.142 * 1.50;
+                [-1, 1].forEach(shoeSide => {
+                    for (let st = 0; st < 3; st++) {
+                        const stripeZ = 0.015 + st * 0.042;
+                        const dz = stripeZ - 0.065;
+                        const surfaceX = shoeAx * Math.sqrt(Math.max(0.25, 1 - (dz * dz) / (shoeAz * shoeAz)));
+                        const stripeMatMesh = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.014, 0.074, 0.022),
+                            materials.shoeWhite
+                        );
+                        stripeMatMesh.position.set(
+                            shoeSide * (surfaceX + 0.004),
+                            -0.015,
+                            stripeZ
+                        );
+                        stripeMatMesh.rotation.x = -0.35;
+                        stripeMatMesh.rotation.z = -shoeSide * 0.22;
+                        shoeGroup.add(stripeMatMesh);
+                    }
+                });
+
+                // White Shoelaces on top of trainer
+                for (let l = 0; l < 3; l++) {
+                    const laceGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.105, 10);
+                    laceGeo.rotateZ(Math.PI / 2 + (l % 2 === 0 ? 0.2 : -0.2));
+                    const lace = new THREE.Mesh(laceGeo, materials.shoeWhite);
+                    lace.position.set(0, 0.062 - l * 0.012, 0.08 + l * 0.035);
+                    shoeGroup.add(lace);
+                }
+
+                // White Midsole Rim + Dark Rubber Outsole
+                const soleShape = new THREE.Shape();
+                soleShape.absellipse(0, 0, 0.128, 0.222, 0, Math.PI * 2, false, 0);
+                const soleExtrude = new THREE.ExtrudeGeometry(soleShape, {
+                    depth: 0.028,
+                    bevelEnabled: true,
+                    bevelThickness: 0.006,
+                    bevelSize: 0.006,
+                    bevelSegments: 3
+                });
+                soleExtrude.rotateX(Math.PI / 2);
+                const soleMesh = new THREE.Mesh(soleExtrude, materials.shoeSole);
+                soleMesh.position.set(0, -0.070, 0.065);
+                soleMesh.castShadow = true;
+                soleMesh.receiveShadow = true;
+                shoeGroup.add(soleMesh);
+            });
+        }
+        buildPelvisLegsAndTail();
+
+        // ============================================================================
+        // 5. STADIUM ENVIRONMENT (ROOTS HALL PITCH — OUTSIDE mascotRoot!)
+        // ============================================================================
+        const environmentGroup = new THREE.Group();
+        scene.add(environmentGroup);
+
+        function buildRootsHallPitch() {
+            const pitchGeo = new THREE.CylinderGeometry(2.45, 2.5, 0.08, 64);
+            const pitchCanvas = document.createElement('canvas');
+            pitchCanvas.width = 512;
+            pitchCanvas.height = 512;
+            const pCtx = pitchCanvas.getContext('2d');
+            pCtx.fillStyle = '#2d6a1e';
+            pCtx.fillRect(0, 0, 512, 512);
+            pCtx.fillStyle = '#367d24';
+            for (let i = 0; i < 512; i += 64) {
+                pCtx.fillRect(i, 0, 32, 512);
+            }
+            pCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            pCtx.fillRect(0, 420, 512, 12);
+
+            const pitchTex = new THREE.CanvasTexture(pitchCanvas);
+            pitchTex.wrapS = pitchTex.wrapT = THREE.RepeatWrapping;
+            pitchTex.repeat.set(3, 3);
+            pitchTex.encoding = THREE.sRGBEncoding;
+
+            const pitchMesh = new THREE.Mesh(
+                pitchGeo,
+                new THREE.MeshStandardMaterial({ map: pitchTex, roughness: 0.9 })
+            );
+            pitchMesh.position.y = -0.04;
+            pitchMesh.receiveShadow = true;
+            environmentGroup.add(pitchMesh);
+
+            // Outer Roots Hall Navy & Yellow Perimeter Ring
+            const ringGeo = new THREE.RingGeometry(2.45, 2.6, 64);
+            ringGeo.rotateX(-Math.PI / 2);
+            const ringMesh = new THREE.Mesh(ringGeo, materials.sufcNavy);
+            ringMesh.position.y = 0.002;
+            environmentGroup.add(ringMesh);
+
+            const goldRingGeo = new THREE.RingGeometry(2.43, 2.46, 64);
+            goldRingGeo.rotateX(-Math.PI / 2);
+            const goldRingMesh = new THREE.Mesh(goldRingGeo, materials.sufcYellow);
+            goldRingMesh.position.y = 0.003;
+            environmentGroup.add(goldRingMesh);
+        }
+        buildRootsHallPitch();
+
+        // ============================================================================
+        // 6. ZERO-BIND-POSE CALIBRATION (Y = 0.0) & POSE / ANIMATION SYSTEM
+        // ============================================================================
+        let currentPose = 'cheer';
+        let isAnimating = true;
+
+        function setClawGesture(handGroup, openness) {
+            if (handGroup.userData && handGroup.userData.pincerThumb) {
+                const isLeft = (handGroup === rig.leftHand);
+                const side = isLeft ? 1 : -1;
+                handGroup.userData.pincerThumb.rotation.z = -side * (0.02 + openness * 0.04);
+            }
+        }
+
+        function applyZeroBindPose() {
+            rig.pelvis.position.set(0, 0.88, 0);
+            rig.torso.position.set(0, 0.06, 0);
+
+            rig.pelvis.rotation.set(0, 0, 0);
+            rig.torso.rotation.set(0, 0, 0);
+            rig.headGroup.rotation.set(0, 0, 0);
+            rig.leftShoulder.rotation.set(0, 0, 0);
+            rig.leftElbow.rotation.set(0, 0, 0);
+            rig.leftHand.rotation.set(0, 0, 0);
+            rig.rightShoulder.rotation.set(0, 0, 0);
+            rig.rightElbow.rotation.set(0, 0, 0);
+            rig.rightHand.rotation.set(0, 0, 0);
+            rig.leftHip.rotation.set(0, 0, 0);
+            rig.leftKnee.rotation.set(0, 0, 0);
+            rig.leftAnkle.rotation.set(0, 0, 0);
+            rig.rightHip.rotation.set(0, 0, 0);
+            rig.rightKnee.rotation.set(0, 0, 0);
+            rig.rightAnkle.rotation.set(0, 0, 0);
+            rig.tailGroup.rotation.set(0, 0, 0);
+
+            setClawGesture(rig.leftHand, 0.35);
+            setClawGesture(rig.rightHand, 0.35);
+            mascotRoot.updateMatrixWorld(true);
+        }
+
+        // Exact Ground Floor Calibration so Zero-Bind-Pose MinY === 0.0000
+        function calibrateFeetToGroundZero() {
+            applyZeroBindPose();
+            const bbox = new THREE.Box3().setFromObject(mascotRoot);
+            const deltaY = -bbox.min.y;
+            shoeGroups.forEach(sg => {
+                sg.position.y += deltaY;
+            });
+            mascotRoot.updateMatrixWorld(true);
+        }
+        calibrateFeetToGroundZero();
+
+        // Programmatic Rig & Bounds Validator
+        function validateFM27Rig() {
+            applyZeroBindPose();
+            const foundNodes = new Set();
+            mascotRoot.traverse(obj => {
+                if (obj.name) foundNodes.add(obj.name);
+            });
+
+            const missing = REQUIRED_RIG_NODES.filter(n => !foundNodes.has(n));
+            const bbox = new THREE.Box3().setFromObject(mascotRoot);
+            const minY = bbox.min.y;
+            const height = bbox.max.y - bbox.min.y;
+            const groundOk = Math.abs(minY) < 0.001;
+            const envIsolated = !mascotRoot.children.includes(environmentGroup);
+
+            const badge = document.getElementById('header-rig-badge');
+            const minYEl = document.getElementById('stat-miny');
+            const panel = document.getElementById('rig-validator-panel');
+
+            minYEl.textContent = minY.toFixed(3) + 'm';
+
+            if (missing.length === 0 && groundOk && envIsolated) {
+                badge.textContent = `16/16 Rig Nodes OK | Y=${minY.toFixed(3)}m`;
+                badge.className = "px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full font-mono";
+            } else {
+                badge.textContent = `Rig Warning (${missing.length} missing)`;
+                badge.className = "px-2.5 py-0.5 text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/30 rounded-full font-mono";
+            }
+
+            panel.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Root Node:</span>
+                    <span class="text-emerald-400 font-bold">✓ ${mascotRoot.name} (+Z fwd)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Rig Joints:</span>
+                    <span class="${missing.length === 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                        ${REQUIRED_RIG_NODES.length - missing.length}/${REQUIRED_RIG_NODES.length} Verified
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Zero-Pose MinY:</span>
+                    <span class="${groundOk ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                        ${minY.toFixed(4)}m (Height ${height.toFixed(2)}m)
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Pitch Isolated:</span>
+                    <span class="text-emerald-400 font-bold">✓ Excluded from .GLB</span>
+                </div>
+            `;
+        }
+        validateFM27Rig();
+
+        function setMascotPose(poseName) {
+            currentPose = poseName;
+            document.querySelectorAll('.pose-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('pose-' + poseName);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            applyZeroBindPose();
+
+            const isPluginAnim = ['walk', 'goal_jump', 'concede_shock', 'ref_protest'].includes(poseName);
+            if (isPluginAnim && !isAnimating) {
+                isAnimating = true;
+                document.getElementById('toggle-anim').checked = true;
+            }
+
+            if (poseName === 'cheer') {
+                // PHOTO 1: Roots Hall stadium cheer - wide raised arms with open shrimp claws
+                rig.torso.rotation.x = -0.05;
+                rig.headGroup.rotation.y = 0.04;
+                rig.headGroup.rotation.z = -0.04;
+
+                rig.leftShoulder.rotation.z = 2.05;
+                rig.leftShoulder.rotation.x = 0.16;
+                rig.leftElbow.rotation.z = 0.18;
+
+                rig.rightShoulder.rotation.z = -2.05;
+                rig.rightShoulder.rotation.x = 0.16;
+                rig.rightElbow.rotation.z = -0.18;
+
+                rig.leftHip.rotation.x = -0.1;
+                rig.leftHip.rotation.z = 0.08;
+                rig.leftKnee.rotation.x = 0.15;
+
+                rig.rightHip.rotation.x = 0.04;
+                rig.rightHip.rotation.z = -0.08;
+                rig.rightKnee.rotation.x = 0.08;
+
+                setClawGesture(rig.leftHand, 0.85);
+                setClawGesture(rig.rightHand, 0.85);
+                focusCamera('front');
+
+            } else if (poseName === 'walkout') {
+                // PHOTO 3: Touchline wave & Junior Shrimpers greeting
+                rig.torso.rotation.y = 0.14;
+                rig.torso.rotation.x = -0.04;
+                rig.headGroup.rotation.y = 0.22;
+                rig.headGroup.rotation.z = -0.06;
+
+                // Right arm raised high waving to fans
+                rig.rightShoulder.rotation.z = -2.18;
+                rig.rightShoulder.rotation.x = -0.22;
+                rig.rightElbow.rotation.z = -0.15;
+                rig.rightHand.rotation.y = 0.3;
+
+                // Left arm relaxed naturally beside body
+                rig.leftShoulder.rotation.z = 0.22;
+                rig.leftElbow.rotation.x = -0.18;
+
+                rig.leftHip.rotation.x = -0.16;
+                rig.leftKnee.rotation.x = 0.22;
+                rig.rightHip.rotation.x = 0.12;
+
+                setClawGesture(rig.rightHand, 0.9);
+                setClawGesture(rig.leftHand, 0.3);
+                focusCamera('front');
+
+            } else if (poseName === 'kick') {
+                // Shrimper Kick pose
+                rig.pelvis.position.set(0, 0.87, -0.04);
+                rig.torso.rotation.x = -0.12;
+                rig.torso.rotation.z = -0.06;
+                rig.headGroup.rotation.z = 0.12;
+                rig.headGroup.rotation.x = 0.08;
+
+                rig.leftShoulder.rotation.z = 1.25;
+                rig.leftShoulder.rotation.x = 0.22;
+                rig.leftElbow.rotation.x = -0.22;
+
+                rig.rightShoulder.rotation.z = -1.2;
+                rig.rightShoulder.rotation.x = 0.2;
+                rig.rightElbow.rotation.x = -0.22;
+
+                rig.leftHip.rotation.x = -1.25;
+                rig.leftHip.rotation.z = -0.08;
+                rig.leftKnee.rotation.x = 0.22;
+                rig.leftAnkle.rotation.x = -0.3;
+
+                rig.rightHip.rotation.x = -0.08;
+                rig.rightKnee.rotation.x = 0.14;
+
+                setClawGesture(rig.leftHand, 0.75);
+                setClawGesture(rig.rightHand, 0.75);
+                focusCamera('front');
+
+            } else if (poseName === 'tpose') {
+                applyZeroBindPose();
+                focusCamera('front');
+
+            } else if (poseName === 'walk' || poseName === 'goal_jump') {
+                setClawGesture(rig.leftHand, 0.65);
+                setClawGesture(rig.rightHand, 0.65);
+                focusCamera('front');
+
+            } else if (poseName === 'concede_shock') {
+                rig.torso.rotation.x = 0.16;
+                rig.leftShoulder.rotation.z = 2.08;
+                rig.leftShoulder.rotation.x = -0.25;
+                rig.leftElbow.rotation.z = 1.48;
+                rig.rightShoulder.rotation.z = -2.08;
+                rig.rightShoulder.rotation.x = -0.25;
+                rig.rightElbow.rotation.z = -1.48;
+                rig.leftHip.rotation.x = -0.14;
+                rig.leftKnee.rotation.x = 0.24;
+                rig.rightHip.rotation.x = -0.14;
+                rig.rightKnee.rotation.x = 0.24;
+                setClawGesture(rig.leftHand, 0.9);
+                setClawGesture(rig.rightHand, 0.9);
+                focusCamera('front');
+
+            } else if (poseName === 'ref_protest') {
+                rig.torso.rotation.x = 0.18;
+                rig.torso.rotation.y = -0.15;
+                rig.rightShoulder.rotation.x = -1.35;
+                rig.rightShoulder.rotation.z = -0.25;
+                rig.rightElbow.rotation.x = -0.25;
+                rig.leftShoulder.rotation.z = 0.95;
+                rig.leftShoulder.rotation.x = -0.65;
+                rig.leftElbow.rotation.x = -0.75;
+                setClawGesture(rig.rightHand, 0.15);
+                setClawGesture(rig.leftHand, 0.85);
+                focusCamera('front');
+            }
+        }
+
+        // Camera smooth transition helper
+        let camTargetPos = new THREE.Vector3(0, 1.48, 4.15);
+        let camLookTarget = new THREE.Vector3(0, 1.12, 0);
+        let isTransitioningCam = false;
+
+        function focusCamera(view) {
+            isTransitioningCam = true;
+            if (view === 'front') {
+                camTargetPos.set(0, 1.48, 4.15);
+                camLookTarget.set(0, 1.12, 0);
+            } else if (view === 'back') {
+                camTargetPos.set(0, 1.42, -3.15);
+                camLookTarget.set(0, 1.12, 0);
+            } else if (view === 'head') {
+                camTargetPos.set(0.45, 1.78, 1.75);
+                camLookTarget.set(0, 1.66, 0.15);
+            } else if (view === 'side') {
+                camTargetPos.set(1.95, 1.72, 0.15);
+                camLookTarget.set(0, 1.66, 0.05);
+            }
+            setTimeout(() => { isTransitioningCam = false; }, 900);
+        }
+
+        setMascotPose('cheer');
+
+        // ============================================================================
+        // 7. STATS, UI CONTROLS & EXPORTERS (.GLB ZERO-POSE / .OBJ)
+        // ============================================================================
+        function updateMeshStats() {
+            let verts = 0;
+            let tris = 0;
+            mascotRoot.traverse(obj => {
+                if (obj.isMesh && obj.visible) {
+                    const geom = obj.geometry;
+                    if (geom) {
+                        const count = obj.isInstancedMesh ? obj.count : 1;
+                        if (geom.attributes.position) {
+                            verts += geom.attributes.position.count * count;
+                        }
+                        if (geom.index) {
+                            tris += (geom.index.count / 3) * count;
+                        } else if (geom.attributes.position) {
+                            tris += (geom.attributes.position.count / 3) * count;
+                        }
+                    }
+                }
+            });
+            document.getElementById('stat-verts').textContent = verts.toLocaleString('en-US');
+            document.getElementById('stat-tris').textContent = Math.round(tris).toLocaleString('en-US');
+        }
+        updateMeshStats();
+
+        function toggleAnimation(enabled) {
+            isAnimating = enabled;
+            if (!enabled) {
+                setMascotPose(currentPose);
+            }
+        }
+
+        function togglePitch(enabled) {
+            environmentGroup.visible = enabled;
+        }
+
+        function toggleWireframe(enabled) {
+            Object.values(materials).forEach(mat => {
+                mat.wireframe = enabled;
+            });
+        }
+
+        function setLighting(preset) {
+            ['day', 'night', 'studio'].forEach(p => {
+                const btn = document.getElementById('light-' + p);
+                btn.className = "py-1.5 px-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-medium cursor-pointer";
+            });
+            const active = document.getElementById('light-' + preset);
+            active.className = "py-1.5 px-2 rounded-lg bg-yellow-500/20 border border-yellow-400/50 text-yellow-200 text-[11px] font-semibold cursor-pointer";
+
+            if (preset === 'day') {
+                scene.background.setHex(0x060b16);
+                ambientLight.intensity = 0.88;
+                sunLight.intensity = 1.32;
+                sunLight.color.setHex(0xfffbeb);
+                rimLight.intensity = 0.72;
+            } else if (preset === 'night') {
+                scene.background.setHex(0x02050e);
+                ambientLight.intensity = 0.55;
+                sunLight.intensity = 1.65;
+                sunLight.color.setHex(0xe0f2fe);
+                rimLight.intensity = 1.25;
+            } else if (preset === 'studio') {
+                scene.background.setHex(0x1e293b);
+                ambientLight.intensity = 1.15;
+                sunLight.intensity = 0.95;
+                sunLight.color.setHex(0xffffff);
+                rimLight.intensity = 0.45;
+            }
+        }
+
+        function toggleTextureModal() {
+            const modal = document.getElementById('texture-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // FM27 Plugin Zero-Pose (.GLB Export) + Clean Unity Material Slots
+        function exportGLB() {
+            const status = document.getElementById('export-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Resetting Zero-Pose & compiling Southend_Sammy_The_Shrimp_FM27_ZeroPose.glb...';
+
+            const savedPose = currentPose;
+            const savedAnim = isAnimating;
+            isAnimating = false;
+            applyZeroBindPose();
+
+            const savedBumpMaps = new Map();
+            Object.values(materials).forEach(mat => {
+                if (mat.bumpMap) {
+                    savedBumpMaps.set(mat, mat.bumpMap);
+                    mat.bumpMap = null;
+                    mat.needsUpdate = true;
+                }
+            });
+
+            setTimeout(() => {
+                const exporter = new THREE.GLTFExporter();
+                exporter.parse(
+                    mascotRoot,
+                    function (result) {
+                        const blob = new Blob([result], { type: 'application/octet-stream' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'Southend_Sammy_The_Shrimp_FM27_ZeroPose.glb';
+                        a.click();
+                        URL.revokeObjectURL(url);
+
+                        savedBumpMaps.forEach((bMap, mat) => {
+                            mat.bumpMap = bMap;
+                            mat.needsUpdate = true;
+                        });
+                        isAnimating = savedAnim;
+                        setMascotPose(savedPose);
+
+                        status.textContent = '✓ Southend_Sammy_The_Shrimp_FM27_ZeroPose.glb exported!';
+                        setTimeout(() => status.classList.add('hidden'), 4500);
+                    },
+                    { binary: true }
+                );
+            }, 80);
+        }
+
+        function exportOBJ() {
+            const status = document.getElementById('export-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Generating .OBJ mesh file...';
+
+            setTimeout(() => {
+                const exporter = new THREE.OBJExporter();
+                const result = exporter.parse(mascotRoot);
+                const blob = new Blob([result], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Southend_Sammy_${currentPose}_FM27.obj`;
+                a.click();
+                URL.revokeObjectURL(url);
+                status.textContent = '✓ .OBJ exported!';
+                setTimeout(() => status.classList.add('hidden'), 3500);
+            }, 100);
+        }
+
+        // ============================================================================
+        // 8. ANIMATION LOOP (IDLE + 4 LIVE FMMascotMod.dll STADIUM ANIMATIONS)
+        // ============================================================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            if (isTransitioningCam) {
+                camera.position.lerp(camTargetPos, 0.08);
+                controls.target.lerp(camLookTarget, 0.08);
+            }
+
+            if (isAnimating) {
+                rig.tailGroup.rotation.y = Math.sin(t * 2.8) * 0.14;
+                rig.tailGroup.rotation.x = Math.cos(t * 2.1) * 0.06;
+
+                if (currentPose === 'walk') {
+                    const wSpeed = 5.2;
+                    const phase = t * wSpeed;
+                    const stride = Math.sin(phase);
+                    const oppStride = Math.sin(phase + Math.PI);
+
+                    rig.pelvis.position.y = 0.88 + Math.abs(Math.cos(phase)) * 0.042;
+                    rig.pelvis.rotation.y = stride * 0.08;
+                    rig.pelvis.rotation.z = Math.cos(phase) * 0.035;
+
+                    rig.torso.position.y = 0.06;
+                    rig.torso.rotation.x = 0.07 + Math.abs(stride) * 0.03;
+                    rig.torso.rotation.y = -stride * 0.12;
+
+                    rig.headGroup.rotation.y = Math.sin(t * 1.8) * 0.18;
+                    rig.headGroup.rotation.z = Math.cos(phase) * 0.05;
+                    rig.headGroup.rotation.x = Math.sin(phase * 2) * 0.04;
+
+                    rig.leftShoulder.rotation.z = 0.18;
+                    rig.leftShoulder.rotation.x = oppStride * 0.55;
+                    rig.leftElbow.rotation.x = -0.35 - Math.max(0, -oppStride) * 0.35;
+
+                    rig.rightShoulder.rotation.z = -0.18;
+                    rig.rightShoulder.rotation.x = stride * 0.55;
+                    rig.rightElbow.rotation.x = -0.35 - Math.max(0, -stride) * 0.35;
+
+                    rig.leftHip.rotation.x = stride * 0.58;
+                    rig.leftKnee.rotation.x = Math.max(0, -stride) * 0.78 + 0.08;
+                    rig.leftAnkle.rotation.x = -stride * 0.25;
+
+                    rig.rightHip.rotation.x = oppStride * 0.58;
+                    rig.rightKnee.rotation.x = Math.max(0, -oppStride) * 0.78 + 0.08;
+                    rig.rightAnkle.rotation.x = -oppStride * 0.25;
+
+                    rig.tailGroup.rotation.y = Math.cos(phase) * 0.28;
+
+                } else if (currentPose === 'goal_jump') {
+                    const jPhase = t * 5.6;
+                    const jumpWave = Math.max(0, Math.sin(jPhase));
+                    const crouchWave = Math.max(0, -Math.sin(jPhase));
+
+                    rig.pelvis.position.y = 0.88 + jumpWave * 0.34 - crouchWave * 0.09;
+                    rig.torso.position.y = 0.06;
+                    rig.torso.rotation.x = -jumpWave * 0.14 + crouchWave * 0.12;
+
+                    rig.headGroup.rotation.x = -jumpWave * 0.18 + Math.sin(t * 11.0) * 0.08;
+                    rig.headGroup.rotation.y = Math.sin(t * 2.5) * 0.22;
+
+                    const armPump = jumpWave * 0.35 + Math.sin(t * 11.2) * 0.12;
+                    rig.leftShoulder.rotation.z = 1.85 + armPump;
+                    rig.leftShoulder.rotation.x = 0.18;
+                    rig.leftElbow.rotation.z = 0.2;
+
+                    rig.rightShoulder.rotation.z = -1.85 - armPump;
+                    rig.rightShoulder.rotation.x = 0.18;
+                    rig.rightElbow.rotation.z = -0.2;
+
+                    rig.leftHip.rotation.x = -jumpWave * 0.55 - crouchWave * 0.28;
+                    rig.leftKnee.rotation.x = jumpWave * 0.85 + crouchWave * 0.45;
+                    rig.leftAnkle.rotation.x = jumpWave * 0.35;
+
+                    rig.rightHip.rotation.x = -jumpWave * 0.45 - crouchWave * 0.28;
+                    rig.rightKnee.rotation.x = jumpWave * 0.75 + crouchWave * 0.45;
+                    rig.rightAnkle.rotation.x = jumpWave * 0.35;
+
+                } else if (currentPose === 'concede_shock') {
+                    const shake = Math.sin(t * 6.5);
+                    const heavyBreath = Math.sin(t * 3.0);
+
+                    rig.pelvis.position.y = 0.84 + heavyBreath * 0.01;
+                    rig.torso.position.y = 0.05;
+                    rig.torso.rotation.x = 0.20 + heavyBreath * 0.04;
+                    rig.torso.rotation.z = Math.sin(t * 2.2) * 0.04;
+
+                    rig.headGroup.rotation.x = 0.22 + heavyBreath * 0.04;
+                    rig.headGroup.rotation.y = shake * 0.32;
+                    rig.headGroup.rotation.z = shake * 0.06;
+
+                    rig.leftShoulder.rotation.z = 2.08 + heavyBreath * 0.04;
+                    rig.leftShoulder.rotation.x = -0.28;
+                    rig.leftElbow.rotation.z = 1.48 + Math.sin(t * 6.5) * 0.05;
+
+                    rig.rightShoulder.rotation.z = -2.08 - heavyBreath * 0.04;
+                    rig.rightShoulder.rotation.x = -0.28;
+                    rig.rightElbow.rotation.z = -1.48 - Math.sin(t * 6.5) * 0.05;
+
+                    rig.leftHip.rotation.x = -0.18;
+                    rig.leftKnee.rotation.x = 0.32;
+                    rig.rightHip.rotation.x = -0.18;
+                    rig.rightKnee.rotation.x = 0.32;
+
+                } else if (currentPose === 'ref_protest') {
+                    const beat = Math.sin(t * 8.5);
+                    const subBeat = Math.cos(t * 4.25);
+
+                    rig.pelvis.position.y = 0.87 + Math.abs(beat) * 0.025;
+                    rig.torso.position.y = 0.06;
+                    rig.torso.rotation.x = 0.20 + beat * 0.06;
+                    rig.torso.rotation.y = -0.18 + subBeat * 0.12;
+
+                    rig.headGroup.rotation.x = -0.08 + beat * 0.14;
+                    rig.headGroup.rotation.y = 0.15 + subBeat * 0.18;
+                    rig.headGroup.rotation.z = beat * 0.06;
+
+                    rig.rightShoulder.rotation.x = -1.35 + beat * 0.32;
+                    rig.rightShoulder.rotation.z = -0.22;
+                    rig.rightElbow.rotation.x = -0.25 + beat * 0.25;
+
+                    rig.leftShoulder.rotation.z = 1.05 - beat * 0.25;
+                    rig.leftShoulder.rotation.x = -0.65 + subBeat * 0.22;
+                    rig.leftElbow.rotation.x = -0.75 + beat * 0.2;
+
+                    rig.leftHip.rotation.x = -0.12 + subBeat * 0.08;
+                    rig.leftKnee.rotation.x = 0.18;
+                    rig.rightHip.rotation.x = 0.06 - subBeat * 0.08;
+                    rig.rightKnee.rotation.x = 0.12;
+
+                } else {
+                    const breath = Math.sin(t * 2.6) * 0.014;
+                    rig.torso.position.y = 0.06 + breath;
+
+                    if (currentPose !== 'tpose') {
+                        rig.headGroup.rotation.y += Math.sin(t * 1.5) * 0.0012;
+                    }
+
+                    if (currentPose === 'cheer') {
+                        rig.leftShoulder.rotation.z = 2.05 + Math.sin(t * 4.0) * 0.06;
+                        rig.rightShoulder.rotation.z = -2.05 - Math.sin(t * 4.0) * 0.06;
+                    } else if (currentPose === 'walkout') {
+                        rig.rightShoulder.rotation.z = -2.18 + Math.sin(t * 5.2) * 0.12;
+                    } else if (currentPose === 'kick') {
+                        rig.leftHip.rotation.x = -1.25 + Math.sin(t * 3.0) * 0.04;
+                    }
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = function () {
+            animate();
+        };
+    </script>
+    <script src="bundle_bridge.js"></script>
+</body>
+</html>

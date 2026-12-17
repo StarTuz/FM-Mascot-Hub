@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS / Editor scratch
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Unity 6000.0.51f1 generated caches & host-specific shims
+UnityMascotBuilder/Library/
+UnityMascotBuilder/Temp/
+UnityMascotBuilder/Obj/
+UnityMascotBuilder/Build/
+UnityMascotBuilder/Builds/
+UnityMascotBuilder/Logs/
+UnityMascotBuilder/UserSettings/
+UnityMascotBuilder/MemoryCaptures/
+UnityMascotBuilder/compat_lib/
+UnityMascotBuilder/*.csproj
+UnityMascotBuilder/*.sln
+
+# Generated per-mascot Unity import artifacts (recreated by BuildMascotBundle.cs)
+UnityMascotBuilder/Assets/ImportMascot/
+UnityMascotBuilder/Assets/ImportMascot.meta
+
+# Staging .glb exports & compiled .bundle / preview / log artifacts (reproducible outputs)
+exports/
+bundles/

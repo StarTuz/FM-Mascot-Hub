@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Svanen Svante - HB Køge 3D Studio (FM27 FMMascotMod Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js & Exporters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060b16;
+            color: #f1f5f9;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .glass-panel {
+            background: rgba(8, 15, 29, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(14, 165, 233, 0.30);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.74);
+        }
+        .hbk-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0b1220 100%);
+        }
+        .hbk-orange-btn {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #ffffff;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.42);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.72);
+        }
+        .pose-btn.active {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.42) 0%, rgba(12, 26, 48, 0.85) 100%);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+        .plugin-btn.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.32) 0%, rgba(5, 150, 105, 0.5) 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.28);
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- 3D Viewport Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Header Bar -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between px-5 py-3 m-3 rounded-2xl glass-panel pointer-events-auto">
+        <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl hbk-gradient flex items-center justify-center shadow-lg border border-sky-400/60 font-display font-bold text-sm tracking-wider text-white">
+                HBK
+            </div>
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="font-display font-bold text-lg md:text-xl tracking-wide text-white uppercase">
+                        Svanen Svante <span class="text-sky-400">3D Studio</span>
+                    </h1>
+                    <span class="px-2.5 py-0.5 text-[11px] font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/35 rounded-full">
+                        HB Køge • ID 27035536
+                    </span>
+                    <span id="header-rig-badge" class="px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full font-mono">
+                        Validating Rig...
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400">
+                    Capelli Sport Stadion Edition • Black &amp; Blue Striped KØGE·LIV Kit, Mute Swan Mask, Splayed 5-Feather Wings &amp; FMMascotMod.dll Rig
+                </p>
+            </div>
+        </div>
+
+        <!-- Live Stats & Camera Quick Buttons -->
+        <div class="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
+            <div class="hidden xl:flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs mr-1">
+                <div>
+                    <span class="text-slate-400">Verts:</span>
+                    <span id="stat-verts" class="font-mono font-semibold text-sky-400 ml-1">0</span>
+                </div>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <div>
+                    <span class="text-slate-400">Tris:</span>
+                    <span id="stat-tris" class="font-mono font-semibold text-amber-400 ml-1">0</span>
+                </div>
+                <div class="h-3 w-[1px] bg-slate-700"></div>
+                <div>
+                    <span class="text-slate-400">Zero-Pose MinY:</span>
+                    <span id="stat-miny" class="font-mono font-semibold text-emerald-400 ml-1">0.000m</span>
+                </div>
+            </div>
+
+            <button onclick="setCameraPreset('front')" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                Front
+            </button>
+            <button onclick="setCameraPreset('back')" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                Back &amp; Tail
+            </button>
+            <button onclick="setCameraPreset('face')" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                Head &amp; Beak
+            </button>
+            <button onclick="setCameraPreset('wings')" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                Wings &amp; Kit
+            </button>
+            <button onclick="setCameraPreset('side')" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                Side Profile
+            </button>
+            <button onclick="toggleTextureModal(true)" class="px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/35 text-orange-200 text-xs font-semibold border border-orange-400/45 transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                2K Texture Atlas
+            </button>
+        </div>
+    </header>
+
+    <!-- Left Control Sidebar -->
+    <aside class="relative z-10 w-80 max-h-[calc(100vh-110px)] overflow-y-auto m-3 p-4 rounded-2xl glass-panel flex flex-col gap-4 pointer-events-auto">
+
+        <!-- Section 1: Studio Reference Poses -->
+        <div>
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-sky-400">1. Reference &amp; Signature Poses</h2>
+                <span class="text-[10px] text-slate-500 font-mono">MascotBirdWingFlap</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-pose-cheer" onclick="setMascotPose('cheer')" class="pose-btn active flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-sky-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Svaneflokken</div>
+                        <div class="text-[10px] text-slate-400">Open Wing Welcome</div>
+                    </div>
+                    <span class="text-sm">🦢</span>
+                </button>
+                <button id="btn-pose-flap" onclick="setMascotPose('flap')" class="pose-btn flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-sky-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Bird Wing Flap</div>
+                        <div class="text-[10px] text-slate-400">FM27 Signature Pose</div>
+                    </div>
+                    <span class="text-sm">🪶</span>
+                </button>
+                <button id="btn-pose-salute" onclick="setMascotPose('salute')" class="pose-btn flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-sky-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Capelli Wave</div>
+                        <div class="text-[10px] text-slate-400">Crowd Salute</div>
+                    </div>
+                    <span class="text-sm">👋</span>
+                </button>
+                <button id="btn-pose-bind" onclick="setMascotPose('bind')" class="pose-btn flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-sky-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Zero-Bind-Pose</div>
+                        <div class="text-[10px] text-slate-400">FM27 Neutral Rig</div>
+                    </div>
+                    <span class="text-sm">📐</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 2: FM27 C# Plugin Procedural Animation Previews -->
+        <div class="pt-2 border-t border-slate-700/60">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">2. FM27 C#-Plugin Animations</h2>
+                <span class="text-[10px] text-slate-500 font-mono">FMMascotMod.dll</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+                <button id="btn-pose-walk" onclick="setMascotPose('walk')" class="plugin-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-emerald-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Touchline March</div>
+                        <div class="text-[10px] text-slate-400">Stadium perimeter patrol with swan stride</div>
+                    </div>
+                    <span class="text-sm">🚶</span>
+                </button>
+                <button id="btn-pose-goal" onclick="setMascotPose('goal')" class="plugin-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-emerald-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Goal Celebration Jump</div>
+                        <div class="text-[10px] text-slate-400">Airborne wing-flap celebration leap</div>
+                    </div>
+                    <span class="text-sm">🙌</span>
+                </button>
+                <button id="btn-pose-sad" onclick="setMascotPose('sad')" class="plugin-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-emerald-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Concede Goal Shock</div>
+                        <div class="text-[10px] text-slate-400">Drooped swan neck &amp; wings on touchline</div>
+                    </div>
+                    <span class="text-sm">😱</span>
+                </button>
+                <button id="btn-pose-angry" onclick="setMascotPose('angry')" class="plugin-btn flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 hover:border-emerald-400 text-left transition cursor-pointer">
+                    <div>
+                        <div class="text-xs font-semibold text-white">Referee Protest</div>
+                        <div class="text-[10px] text-slate-400">Indignant wing flap toward pitch</div>
+                    </div>
+                    <span class="text-sm">😠</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 3: Studio & Kit Controls -->
+        <div class="pt-2 border-t border-slate-700/60">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">3. Studio &amp; Stadium Environment</h2>
+            <div class="space-y-2 text-xs">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300">Live Animation / Idle Motion</span>
+                    <input type="checkbox" id="toggle-anim" checked onchange="toggleAnimation()" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300">Capelli Sport Pitch &amp; Touchline</span>
+                    <input type="checkbox" id="toggle-pitch" checked onchange="togglePitch()" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-slate-300">3D Wireframe Topology</span>
+                    <input type="checkbox" id="toggle-wireframe" onchange="toggleWireframe()" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+            </div>
+
+            <div class="mt-3">
+                <span class="text-[11px] text-slate-400 block mb-1.5">Lighting Preset:</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button id="light-matchday" onclick="setLighting('matchday')" class="py-1.5 rounded-lg bg-sky-600/35 border border-sky-400 text-sky-200 text-[11px] font-semibold cursor-pointer">☀️ Matchday</button>
+                    <button id="light-floodlight" onclick="setLighting('floodlight')" class="py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px] font-medium cursor-pointer">🏟️ Floodlight</button>
+                    <button id="light-studio" onclick="setLighting('studio')" class="py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px] font-medium cursor-pointer">💡 Studio</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: FM27 Rig & Bounds Self-Check -->
+        <div class="pt-2 border-t border-slate-700/60">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-2">FM27 Rig &amp; Bounds Validator</h2>
+            <div id="rig-validator-panel" class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] font-mono space-y-1 text-slate-300">
+                <div class="flex justify-between"><span>Root Node:</span><span class="text-emerald-400">✓ mascotRoot (+Z fwd)</span></div>
+                <div class="flex justify-between"><span>Rig Joints:</span><span id="val-joints" class="text-emerald-400">16/16 Verified</span></div>
+                <div class="flex justify-between"><span>Zero-Pose MinY:</span><span id="val-miny" class="text-emerald-400">0.0000m</span></div>
+                <div class="flex justify-between"><span>Signature Pose:</span><span class="text-sky-300">MascotBirdWingFlap</span></div>
+                <div class="flex justify-between"><span>Pitch Excluded:</span><span id="val-pitch" class="text-emerald-400">✓ Excluded from .GLB</span></div>
+            </div>
+        </div>
+
+        <!-- Section 5: Direct Export for FM27 / Unity -->
+        <div class="pt-2 border-t border-slate-700/60">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-orange-400 mb-2">4. Direct Export for FM27 / Unity</h2>
+            <div class="grid grid-cols-1 gap-2">
+                <button id="btn-export-glb" onclick="exportGLB()" class="hbk-orange-btn hover:brightness-110 font-bold py-2.5 px-3 rounded-xl text-xs shadow-lg flex items-center justify-center gap-2 transition cursor-pointer border border-orange-300/40">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>FM27 Plugin Zero-Pose (.GLB Export)</span>
+                </button>
+                <button onclick="exportOBJ()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/80 font-semibold py-2 px-3 rounded-xl text-xs shadow flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Download .OBJ (Current Pose)</span>
+                </button>
+            </div>
+            <p id="export-status" class="text-[11px] text-emerald-300 mt-2 hidden font-mono text-center"></p>
+        </div>
+    </aside>
+
+    <!-- Bottom Controls Hint -->
+    <div class="fixed bottom-4 right-4 z-10 px-3.5 py-2 rounded-xl glass-panel text-[11px] text-slate-300 flex items-center gap-3 pointer-events-none">
+        <span>🖱️ Left: Orbit 360°</span>
+        <span class="text-slate-600">•</span>
+        <span>🖱️ Right: Pan</span>
+        <span class="text-slate-600">•</span>
+        <span>🔍 Wheel: Zoom</span>
+    </div>
+
+    <!-- 2K Texture Atlas Inspector Modal -->
+    <div id="texture-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-4xl w-full p-5 border border-sky-400/40 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-white">Svanen Svante — 2K Procedural Texture Atlas</h3>
+                    <p class="text-xs text-slate-400">HB Køge Black &amp; Sky-Blue Striped KØGE·LIV Jersey, Diamond Swan Crest &amp; White Feather Plush</p>
+                </div>
+                <button onclick="toggleTextureModal(false)" class="p-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4 overflow-y-auto">
+                <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    <div class="text-xs font-semibold text-sky-300 mb-2">Jersey 2048×1024 (Front KØGE·LIV + Back SVANTE 09)</div>
+                    <img id="preview-tex-jersey" class="w-full rounded-lg border border-slate-700" alt="HB Koge Jersey Texture">
+                </div>
+                <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    <div class="text-xs font-semibold text-orange-300 mb-2">Unified White Swan Feather Plush (512×512)</div>
+                    <img id="preview-tex-plush" class="w-full rounded-lg border border-slate-700" alt="Swan Feather Plush Texture">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // ============================================================================
+        // 1. SCENE, CAMERA, RENDERER & LIGHTING
+        // ============================================================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070d19);
+
+        const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 80);
+        camera.position.set(0.38, 1.24, 3.95);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.target.set(0, 1.00, 0);
+        controls.minDistance = 0.7;
+        controls.maxDistance = 8.5;
+        controls.maxPolarAngle = Math.PI * 0.52;
+
+        // Lighting Setup
+        const hemiLight = new THREE.HemisphereLight(0xf2f8ff, 0x1e2c1e, 0.78);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.18);
+        keyLight.position.set(3.4, 5.8, 4.6);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 0.5;
+        keyLight.shadow.camera.far = 16;
+        keyLight.shadow.camera.left = -2.5;
+        keyLight.shadow.camera.right = 2.5;
+        keyLight.shadow.camera.top = 3.2;
+        keyLight.shadow.camera.bottom = -1.2;
+        keyLight.shadow.bias = -0.0004;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xbbe0ff, 0.48);
+        fillLight.position.set(-4.0, 2.8, 2.5);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.52);
+        rimLight.position.set(0.4, 3.6, -4.5);
+        scene.add(rimLight);
+
+        function srgbColor(hex) {
+            return new THREE.Color(hex).convertSRGBToLinear();
+        }
+
+        // ============================================================================
+        // 2. PROCEDURAL 2K TEXTURES (HB KØGE STRIPED KIT & SWAN PLUSH)
+        // ============================================================================
+        function drawHBKogeCrest(ctx, cx, cy, size) {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Outer Black Diamond Shield Frame (Photo 1 & 2!)
+            const w = size * 0.52;
+            const h = size * 0.56;
+            ctx.beginPath();
+            ctx.moveTo(0, -h);
+            ctx.lineTo(w, 0);
+            ctx.lineTo(0, h);
+            ctx.lineTo(-w, 0);
+            ctx.closePath();
+            ctx.fillStyle = '#0c1118';
+            ctx.fill();
+            ctx.lineWidth = Math.max(2, size * 0.04);
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // Inner HB Køge Cyan-Blue Diamond
+            const iw = w * 0.80;
+            const ih = h * 0.80;
+            ctx.beginPath();
+            ctx.moveTo(0, -ih);
+            ctx.lineTo(iw, 0);
+            ctx.lineTo(0, ih);
+            ctx.lineTo(-iw, 0);
+            ctx.closePath();
+            ctx.fillStyle = '#0d96e3';
+            ctx.fill();
+
+            // Lower Black Ribbon Band for "HB KØGE"
+            ctx.save();
+            ctx.clip();
+            ctx.fillStyle = '#0b1017';
+            ctx.fillRect(-w, ih * 0.28, w * 2, ih);
+            ctx.restore();
+
+            // Iconic White Soaring Swan Silhouette in Center of Diamond (Photo 1!)
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            // Swan body
+            ctx.moveTo(-size * 0.14, size * 0.10);
+            ctx.bezierCurveTo(-size * 0.02, size * 0.22, size * 0.20, size * 0.16, size * 0.26, -size * 0.04);
+            // Sweeping raised right wing
+            ctx.bezierCurveTo(size * 0.14, -size * 0.08, size * 0.05, -size * 0.02, -size * 0.03, -size * 0.02);
+            // Graceful S-curved swan neck rising left
+            ctx.bezierCurveTo(-size * 0.09, -size * 0.16, -size * 0.19, -size * 0.24, -size * 0.10, -size * 0.34);
+            ctx.bezierCurveTo(-size * 0.02, -size * 0.40, size * 0.07, -size * 0.33, size * 0.03, -size * 0.25);
+            // Head & back of neck
+            ctx.bezierCurveTo(-size * 0.01, -size * 0.28, -size * 0.07, -size * 0.29, -size * 0.09, -size * 0.22);
+            ctx.bezierCurveTo(-size * 0.11, -size * 0.12, -size * 0.18, -size * 0.02, -size * 0.27, -size * 0.14);
+            // Left wing feather tips
+            ctx.bezierCurveTo(-size * 0.29, 0.02, -size * 0.22, size * 0.12, -size * 0.14, size * 0.10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tiny orange swan beak accent on crest
+            ctx.fillStyle = '#f25517';
+            ctx.beginPath();
+            ctx.moveTo(size * 0.03, -size * 0.30);
+            ctx.lineTo(size * 0.11, -size * 0.27);
+            ctx.lineTo(size * 0.03, -size * 0.25);
+            ctx.closePath();
+            ctx.fill();
+
+            // "HB KØGE" crisp micro lettering along lower diamond
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.max(8, Math.round(size * 0.14))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('HB KØGE', 0, ih * 0.54);
+
+            ctx.restore();
+        }
+
+        function generateHBKogeJerseyTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 2048;
+            canvas.height = 1024;
+            const ctx = canvas.getContext('2d');
+
+            // UV Convention for Three.js CylinderGeometry:
+            // u = 0.0 -> -Z (Back center), u = 0.25 -> +X (Left side), u = 0.50 -> +Z (Front center), u = 0.75 -> -X (Right side)
+            // Wait: in Three.js CylinderGeometry, theta=0 is +Z? Let's verify:
+            // x = r * sin(theta), z = r * cos(theta), u = theta / (2*PI).
+            // So u = 0.0 and u = 1.0 are +Z (FRONT CENTER), u = 0.50 is -Z (BACK CENTER)!
+            // We'll rotate jersey mesh by Math.PI on Y so u = 0.50 is FRONT (+Z) and u = 0.0/1.0 is BACK (-Z),
+            // which puts the seam cleanly in the back and keeps front artwork completely continuous at u = 0.50!
+
+            // 1. Crisp HB Køge Alternating Jet Black & Vibrant Sky-Blue Vertical Stripes (Photo 2!)
+            const numStripes = 14; // 7 black, 7 cyan-blue -> clean alternating symmetry
+            const stripeW = canvas.width / numStripes;
+            for (let i = 0; i < numStripes; i++) {
+                // Center front (u=0.50, x=1024) sits cleanly on a stripe boundary or center blue stripe
+                const isBlue = (i % 2 === 0);
+                ctx.fillStyle = isBlue ? '#0d91dc' : '#10141c';
+                ctx.fillRect(i * stripeW, 0, stripeW + 1, canvas.height);
+
+                // Subtle woven sports-jersey sheen micro-texture
+                ctx.fillStyle = isBlue ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.02)';
+                for (let y = 0; y < canvas.height; y += 8) {
+                    ctx.fillRect(i * stripeW, y, stripeW, 2);
+                }
+                // Thin dark seam contrast line between stripes
+                ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                ctx.fillRect(i * stripeW, 0, 3, canvas.height);
+            }
+
+            // 2. Top Black Crew-Neck Collar Trim & Bottom Black Jersey Hem (Photo 2!)
+            ctx.fillStyle = '#0c1017';
+            ctx.fillRect(0, 0, canvas.width, 52);
+            ctx.fillStyle = '#0d91dc';
+            ctx.fillRect(0, 52, canvas.width, 6);
+
+            ctx.fillStyle = '#0c1017';
+            ctx.fillRect(0, canvas.height - 54, canvas.width, 54);
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.fillRect(0, canvas.height - 56, canvas.width, 3);
+
+            // 3. FRONT CHEST (centered at u = 0.50 -> x = 1024)
+            const frontX = 1024;
+
+            // HB Køge Diamond Swan Crest on Left Chest (viewer's right -> x > 1024)
+            drawHBKogeCrest(ctx, frontX + 190, 255, 136);
+
+            // Subtle Capelli / Kit Manufacturer Mark on Right Chest (viewer's left -> x < 1024)
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.translate(frontX - 185, 252);
+            for (let k = 0; k < 4; k++) {
+                ctx.fillRect(-38 + k * 21, -8, 13, 13);
+            }
+            ctx.font = '800 22px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('HBK', 0, 28);
+            ctx.restore();
+
+            // Bold White "KØGE·LIV" Sponsor Wordmark Across Chest (Exact Photo 2 Detail!)
+            ctx.save();
+            ctx.font = '900 112px "Chakra Petch", Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = 'rgba(8, 12, 18, 0.72)';
+            ctx.strokeText('KØGE·LIV', frontX, 495);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('KØGE·LIV', frontX, 495);
+            ctx.restore();
+
+            // 4. BACK OF JERSEY (split cleanly at seam u = 0.0 / 1.0 -> draw on x = 0 and x = 2048)
+            [0, 2048].forEach(backX => {
+                ctx.save();
+                // Back collar motto
+                ctx.font = '800 26px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e0f2fe';
+                ctx.fillText('SVANER FLYER I FLOK', backX, 95);
+
+                // Player Name "SVANTE"
+                ctx.font = '900 108px "Chakra Petch", Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineWidth = 12;
+                ctx.strokeStyle = '#090d14';
+                ctx.strokeText('SVANTE', backX, 248);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('SVANTE', backX, 248);
+
+                // Big Club Founding Year Number "09" (HB Køge founded 2009)
+                ctx.font = '900 320px "Chakra Petch", Inter, sans-serif';
+                ctx.lineWidth = 20;
+                ctx.strokeStyle = '#090d14';
+                ctx.strokeText('09', backX, 585);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('09', backX, 585);
+
+                // Small HB Køge Crest under number
+                drawHBKogeCrest(ctx, backX, 825, 92);
+                ctx.restore();
+            });
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.anisotropy = 8;
+
+            const previewImg = document.getElementById('preview-tex-jersey');
+            if (previewImg) previewImg.src = canvas.toDataURL('image/png');
+            return tex;
+        }
+
+        function generateSleeveTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Alternating black & HB Køge cyan-blue stripes around sleeve
+            const stripes = 6;
+            const w = canvas.width / stripes;
+            for (let i = 0; i < stripes; i++) {
+                ctx.fillStyle = (i % 2 === 0) ? '#0d91dc' : '#10141c';
+                ctx.fillRect(i * w, 0, w + 1, canvas.height);
+            }
+            // Black cuff trim at sleeve bottom
+            ctx.fillStyle = '#0c1017';
+            ctx.fillRect(0, canvas.height - 64, canvas.width, 64);
+            ctx.fillStyle = '#0d91dc';
+            ctx.fillRect(0, canvas.height - 72, canvas.width, 8);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            return tex;
+        }
+
+        function generateSwanPlushTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            // Warm creamy swan-feather white plush (NOT blown-out neon white!)
+            ctx.fillStyle = '#f3f1ea';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Soft layered plush down strokes (consistent warm cream/ivory fleeces)
+            let seed = 4219;
+            function rand() {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            }
+            for (let i = 0; i < 4200; i++) {
+                const x = rand() * 512;
+                const y = rand() * 512;
+                const len = 4 + rand() * 10;
+                const ang = (rand() - 0.5) * 0.65 + Math.PI * 0.5;
+                ctx.strokeStyle = rand() > 0.45 ? 'rgba(225, 221, 210, 0.45)' : 'rgba(255, 254, 250, 0.58)';
+                ctx.lineWidth = 1.2 + rand() * 1.4;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+                ctx.stroke();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 2);
+
+            const previewImg = document.getElementById('preview-tex-plush');
+            if (previewImg) previewImg.src = canvas.toDataURL('image/png');
+            return tex;
+        }
+
+        const jerseyTex = generateHBKogeJerseyTexture();
+        const sleeveTex = generateSleeveTexture();
+        const swanPlushTex = generateSwanPlushTexture();
+
+        // Single unified untinted white swan plush material shared across head, neck, belly, wings, tail, and legs!
+        const unifiedSwanPlushMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            map: swanPlushTex,
+            bumpMap: swanPlushTex,
+            bumpScale: 0.0025,
+            roughness: 0.88,
+            metalness: 0.0
+        });
+
+        const materials = {
+            swanPlush: unifiedSwanPlushMat,
+            neckVentMesh: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xdcd8ce),
+                roughness: 0.94,
+                metalness: 0.0
+            }),
+            jersey: new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                map: jerseyTex,
+                roughness: 0.72,
+                metalness: 0.04
+            }),
+            sleeve: new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                map: sleeveTex,
+                roughness: 0.72,
+                metalness: 0.04
+            }),
+            hbkBlack: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x10141c),
+                roughness: 0.76,
+                metalness: 0.04
+            }),
+            hbkBlue: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x0d91dc),
+                roughness: 0.68,
+                metalness: 0.04
+            }),
+            beakOrange: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xee4c12),
+                roughness: 0.42,
+                metalness: 0.04
+            }),
+            beakLowerOrange: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xd93e0c),
+                roughness: 0.46,
+                metalness: 0.04
+            }),
+            footOrange: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xf05c18),
+                roughness: 0.72,
+                metalness: 0.02
+            }),
+            footSoleDark: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xb83c0c),
+                roughness: 0.88,
+                metalness: 0.0
+            }),
+            maskBlack: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x0e1116),
+                roughness: 0.62,
+                metalness: 0.05
+            }),
+            eyeBlack: new THREE.MeshStandardMaterial({
+                color: srgbColor(0x05070a),
+                roughness: 0.10,
+                metalness: 0.12
+            }),
+            eyeWhite: new THREE.MeshStandardMaterial({
+                color: srgbColor(0xfafaf9),
+                roughness: 0.18,
+                metalness: 0.0
+            })
+        };
+
+        // ============================================================================
+        // 3. FM27 FMMascotMod.dll 16-NODE RIG HIERARCHY (+Z FWD, +Y UP)
+        // ============================================================================
+        const mascotRoot = new THREE.Group();
+        mascotRoot.name = 'mascotRoot';
+        scene.add(mascotRoot);
+
+        function createJoint(name) {
+            const g = new THREE.Group();
+            g.name = name;
+            return g;
+        }
+
+        const rig = {
+            pelvis: createJoint('Rig_Pelvis'),
+            torso: createJoint('Rig_Torso'),
+            head: createJoint('Rig_Head'),
+            leftShoulder: createJoint('Rig_Shoulder_L'),
+            leftElbow: createJoint('Rig_Elbow_L'),
+            leftHand: createJoint('Rig_Hand_L'),
+            rightShoulder: createJoint('Rig_Shoulder_R'),
+            rightElbow: createJoint('Rig_Elbow_R'),
+            rightHand: createJoint('Rig_Hand_R'),
+            leftHip: createJoint('Rig_Hip_L'),
+            leftKnee: createJoint('Rig_Knee_L'),
+            leftAnkle: createJoint('Rig_Ankle_L'),
+            rightHip: createJoint('Rig_Hip_R'),
+            rightKnee: createJoint('Rig_Knee_R'),
+            rightAnkle: createJoint('Rig_Ankle_R'),
+            tailGroup: createJoint('Rig_Tail')
+        };
+
+        const REQUIRED_RIG_NODES = [
+            'Rig_Pelvis', 'Rig_Torso', 'Rig_Head',
+            'Rig_Shoulder_L', 'Rig_Elbow_L', 'Rig_Hand_L',
+            'Rig_Shoulder_R', 'Rig_Elbow_R', 'Rig_Hand_R',
+            'Rig_Hip_L', 'Rig_Knee_L', 'Rig_Ankle_L',
+            'Rig_Hip_R', 'Rig_Knee_R', 'Rig_Ankle_R',
+            'Rig_Tail'
+        ];
+
+        rig.pelvis.position.set(0, 0.80, 0);
+        mascotRoot.add(rig.pelvis);
+
+        // ============================================================================
+        // 4A. TORSO (HB KØGE STRIPED JERSEY) & TALL GRACEFUL SWAN NECK
+        // ============================================================================
+        function buildTorsoAndNeck() {
+            rig.torso.position.set(0, 0.05, 0); // World Y = 0.85
+            rig.pelvis.add(rig.torso);
+
+            // Plump pear-shaped HB Køge striped jersey shell (Matches Photo 2!)
+            // Cylinder rotated by Math.PI on Y so u = 0.50 faces +Z (front center) and seam sits at -Z (back center)
+            const torsoH = 0.56;
+            const jerseyGeo = new THREE.CylinderGeometry(0.225, 0.285, torsoH, 48, 24, false);
+            const jPos = jerseyGeo.attributes.position;
+            for (let i = 0; i < jPos.count; i++) {
+                const x = jPos.getX(i);
+                const y = jPos.getY(i); // -0.28 to +0.28
+                const z = jPos.getZ(i);
+                const t = (y + torsoH * 0.5) / torsoH; // 0 bottom hem -> 1 top collar
+
+                // Round out plump swan belly in lower-middle (t ~ 0.35), smoothly taper up to collar
+                const bellyBulge = 1.0 + Math.sin(t * Math.PI) * 0.16 + Math.sin((1 - t) * Math.PI) * 0.04;
+                // Slightly fuller front-to-back depth for plush swan torso
+                const depthScale = 0.94 + Math.sin(t * Math.PI) * 0.08;
+                // Gentle costume cloth ripple
+                const ripple = 1.0 + Math.sin(t * 22.0) * 0.008;
+
+                jPos.setX(i, x * bellyBulge * 1.04 * ripple);
+                jPos.setZ(i, z * bellyBulge * depthScale * ripple);
+            }
+            jerseyGeo.computeVertexNormals();
+
+            const jerseyMesh = new THREE.Mesh(jerseyGeo, materials.jersey);
+            jerseyMesh.position.set(0, 0.21, 0); // Spans local Y = -0.07 to +0.49 (World Y = 0.78 to 1.34)
+            jerseyMesh.rotation.y = Math.PI;
+            jerseyMesh.castShadow = true;
+            jerseyMesh.receiveShadow = true;
+            rig.torso.add(jerseyMesh);
+
+            // Crisp Black Crew-Neck Collar Ring (Photo 2!)
+            const collarGeo = new THREE.TorusGeometry(0.184, 0.020, 14, 36);
+            collarGeo.rotateX(Math.PI / 2);
+            collarGeo.scale(1.06, 1.0, 0.94);
+            const collar = new THREE.Mesh(collarGeo, materials.hbkBlack);
+            collar.position.set(0, 0.486, 0.005);
+            collar.castShadow = true;
+            rig.torso.add(collar);
+
+            // Subtle Black Bottom Jersey Hem Piping
+            const hemGeo = new THREE.TorusGeometry(0.288, 0.015, 12, 42);
+            hemGeo.rotateX(Math.PI / 2);
+            hemGeo.scale(1.05, 1.0, 0.95);
+            const hem = new THREE.Mesh(hemGeo, materials.hbkBlack);
+            hem.position.set(0, -0.068, 0.0);
+            rig.torso.add(hem);
+
+            // Tall, Iconic Plush White Swan Neck rising seamlessly from jersey collar up into Rig_Head! (Photo 1 & 2)
+            const lowerNeckH = 0.36;
+            const lowerNeckGeo = new THREE.CylinderGeometry(0.106, 0.174, lowerNeckH, 36, 18, true);
+            const nPos = lowerNeckGeo.attributes.position;
+            for (let i = 0; i < nPos.count; i++) {
+                const x = nPos.getX(i);
+                const y = nPos.getY(i); // -0.18 to +0.18
+                const z = nPos.getZ(i);
+                const t = Math.max(0, Math.min(1, (y + lowerNeckH * 0.5) / lowerNeckH)); // 0 collar -> 1 top
+                // Concave graceful swan neck flare at base, tapering smoothly to exact 0.106 radius at t=1 (zero seam!)
+                const flare = 1.0 + Math.pow(1 - t, 2.2) * 0.12;
+                const fold = 1.0 + Math.sin(t * 22.0) * 0.014 * Math.sin(t * Math.PI);
+                const fwdShift = Math.sin(t * Math.PI) * 0.010;
+                nPos.setX(i, x * flare * fold);
+                nPos.setZ(i, z * flare * 0.98 * fold + fwdShift);
+            }
+            lowerNeckGeo.computeVertexNormals();
+            const lowerNeck = new THREE.Mesh(lowerNeckGeo, materials.swanPlush);
+            lowerNeck.position.set(0, 0.635, 0.010); // Spans local Y = 0.455 to 0.815 (overlaps cleanly inside upperNeck!)
+            lowerNeck.castShadow = true;
+            lowerNeck.receiveShadow = true;
+            rig.torso.add(lowerNeck);
+
+            // Soft Rounded Neck-Joint Blend Sphere tucked strictly inside upperNeck for gapless head rotation
+            const neckPivotCap = new THREE.Mesh(
+                new THREE.SphereGeometry(0.102, 24, 18),
+                materials.swanPlush
+            );
+            neckPivotCap.position.set(0, 0.785, 0.010);
+            rig.torso.add(neckPivotCap);
+
+            // Subtle Breathable Front Neck Mesh Panel (Authentic Costume Detail visible in Photo 1 & 2!)
+            const ventGeo = new THREE.CylinderGeometry(0.121, 0.130, 0.068, 20, 4, true, -0.32, 0.64);
+            const ventMesh = new THREE.Mesh(ventGeo, materials.neckVentMesh);
+            ventMesh.position.set(0, 0.610, 0.022);
+            rig.torso.add(ventMesh);
+        }
+        buildTorsoAndNeck();
+
+        // ============================================================================
+        // 4B. SCULPTED SWAN HEAD, MUTE-SWAN BLACK MASK, BRIGHT ORANGE BILL & EYES
+        // ============================================================================
+        // Analytical head surface helper (in Rig_Head local space, centered at (0, 0.185, 0.008))
+        const HEAD_CY = 0.185;
+        const HEAD_CZ = 0.008;
+
+        function deformHeadPoint(nx, ny, nz) {
+            // Smooth ovoid mute-swan head: rounded dome top, sleek temples, slightly fuller cheeks, smooth rear skull
+            let rx = 0.132;
+            let ry = 0.162;
+            let rz = 0.144;
+
+            // Gentle egg-shaped taper toward crown (+Y) and fuller plush cheeks around ny = -0.15
+            const crownTaper = ny > 0 ? (1.0 - Math.pow(ny, 1.8) * 0.13) : (1.0 + Math.sin((-ny) * Math.PI) * 0.07);
+            // Smooth cheek fullness on front-lower sides
+            const cheekMask = Math.exp(-Math.pow((ny + 0.16) / 0.42, 2)) * Math.max(0, nz + 0.25);
+            const cheekBulge = 1.0 + cheekMask * 0.10;
+            // Subtle rounded rear cranium dome
+            const backRound = nz < 0 ? (1.0 + Math.pow(-nz, 1.4) * 0.06) : 1.0;
+
+            const x = nx * rx * crownTaper * cheekBulge;
+            const y = HEAD_CY + ny * ry;
+            const z = HEAD_CZ + nz * rz * backRound * (1.0 + cheekMask * 0.05);
+            return new THREE.Vector3(x, y, z);
+        }
+
+        function headSurfPointWithNormal(nx, ny, nz, offset = 0) {
+            const p = deformHeadPoint(nx, ny, nz);
+            const eps = 0.01;
+            const v = new THREE.Vector3(nx, ny, nz).normalize();
+            const up = Math.abs(v.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+            const t1 = new THREE.Vector3().crossVectors(up, v).normalize();
+            const t2 = new THREE.Vector3().crossVectors(v, t1).normalize();
+
+            const p1 = deformHeadPoint(v.x + t1.x * eps, v.y + t1.y * eps, v.z + t1.z * eps);
+            const p2 = deformHeadPoint(v.x + t2.x * eps, v.y + t2.y * eps, v.z + t2.z * eps);
+            const n = new THREE.Vector3().crossVectors(p1.sub(p), p2.sub(p)).normalize();
+            if (n.dot(v) < 0) n.negate();
+            return {
+                point: p.addScaledVector(n, offset),
+                normal: n
+            };
+        }
+
+        function buildFlushHeadDisc(dirVec, rx, ry, offset, mat, tiltZ = 0, segs = 28) {
+            const v = dirVec.clone().normalize();
+            const up = new THREE.Vector3(0, 1, 0);
+            const tRight = new THREE.Vector3().crossVectors(up, v).normalize();
+            const tUp = new THREE.Vector3().crossVectors(v, tRight).normalize();
+
+            const cosT = Math.cos(tiltZ);
+            const sinT = Math.sin(tiltZ);
+            const b1 = tRight.clone().multiplyScalar(cosT).addScaledVector(tUp, sinT);
+            const b2 = tUp.clone().multiplyScalar(cosT).addScaledVector(tRight, -sinT);
+
+            const rings = 5;
+            const positions = [];
+            const indices = [];
+
+            const centerInfo = headSurfPointWithNormal(v.x, v.y, v.z, offset);
+            positions.push(centerInfo.point.x, centerInfo.point.y, centerInfo.point.z);
+
+            for (let r = 1; r <= rings; r++) {
+                const frac = r / rings;
+                // Slight dome profile (highest at center, flush at outer rim)
+                const domeBoost = Math.cos(frac * Math.PI * 0.5) * 0.0055;
+                for (let s = 0; s < segs; s++) {
+                    const ang = (s / segs) * Math.PI * 2;
+                    const dx = Math.cos(ang) * rx * frac;
+                    const dy = Math.sin(ang) * ry * frac;
+                    const dir = v.clone().addScaledVector(b1, dx).addScaledVector(b2, dy).normalize();
+                    const info = headSurfPointWithNormal(dir.x, dir.y, dir.z, offset + domeBoost);
+                    positions.push(info.point.x, info.point.y, info.point.z);
+                }
+            }
+
+            // Center fan
+            for (let s = 0; s < segs; s++) {
+                const a = 1 + s;
+                const b = 1 + ((s + 1) % segs);
+                indices.push(0, a, b);
+            }
+            // Concentric quads
+            for (let r = 1; r < rings; r++) {
+                const row0 = 1 + (r - 1) * segs;
+                const row1 = 1 + r * segs;
+                for (let s = 0; s < segs; s++) {
+                    const sn = (s + 1) % segs;
+                    const a = row0 + s;
+                    const b = row0 + sn;
+                    const c = row1 + s;
+                    const d = row1 + sn;
+                    indices.push(a, c, d, a, d, b);
+                }
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.setIndex(indices);
+            geo.computeVertexNormals();
+
+            // Ensure outward normals
+            const normAttr = geo.attributes.normal;
+            const n0 = new THREE.Vector3(normAttr.getX(0), normAttr.getY(0), normAttr.getZ(0));
+            if (n0.dot(centerInfo.normal) < 0) {
+                for (let i = 0; i < indices.length; i += 3) {
+                    const tmp = indices[i + 1];
+                    indices[i + 1] = indices[i + 2];
+                    indices[i + 2] = tmp;
+                }
+                geo.setIndex(indices);
+                geo.computeVertexNormals();
+            }
+
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = false;
+            return mesh;
+        }
+
+        function buildSwanBillGeometry(isUpper) {
+            // Parametric sculpted mute-swan bill (wide flat duck/swan spatula bill with softly rounded U-tip — Photo 2!)
+            const uSegs = 28;
+            const vSegs = 24;
+            const geo = new THREE.SphereGeometry(1, uSegs, vSegs);
+            const pos = geo.attributes.position;
+
+            for (let i = 0; i < pos.count; i++) {
+                const sx = pos.getX(i);
+                const sy = pos.getY(i);
+                const sz = pos.getZ(i);
+
+                // Clamp strictly to [0, 1] so fractional powers NEVER produce NaN!
+                const t = Math.max(0, Math.min(1, (sz + 1) * 0.5));
+                const widthCurve = 0.095 * (1.0 - 0.30 * Math.pow(t, 1.35)) * (0.94 + 0.06 * Math.sin(t * Math.PI));
+
+                if (isUpper) {
+                    // Fuller, vibrant orange upper swan bill curving gracefully forward to a rounded broad tip (Photo 2!)
+                    const x = sx * widthCurve;
+                    const archH = 0.068 * (1.0 - 0.52 * Math.pow(t, 1.15));
+                    const slopeY = -0.056 * Math.pow(t, 1.22);
+                    const smileCorner = Math.pow(Math.abs(sx), 2.0) * (1.0 - t) * 0.010;
+                    const localY = sy >= 0
+                        ? sy * archH
+                        : sy * (0.022 * (1.0 - 0.40 * t));
+                    const y = slopeY + localY + smileCorner;
+                    const z = t * 0.235;
+                    pos.setXYZ(i, x, y, z);
+                } else {
+                    // Clean warm-orange lower mandible tucked neatly underneath upper bill
+                    const x = sx * widthCurve * 0.84;
+                    const depthH = 0.024 * (1.0 - 0.45 * Math.pow(t, 1.2));
+                    const slopeY = -0.058 * Math.pow(t, 1.22) - 0.015;
+                    const localY = sy >= 0 ? sy * 0.008 : sy * depthH;
+                    const y = slopeY + localY;
+                    const z = t * 0.195;
+                    pos.setXYZ(i, x, y, z);
+                }
+            }
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        function buildSwanHead() {
+            rig.head.position.set(0, 0.785, 0.010); // World Y = 1.635; top of head reaches ~1.99m!
+            rig.torso.add(rig.head);
+
+            // 1. Seamless Open-Ended Upper Neck Sleeve matching lowerNeck radius (0.106 -> 0.112, zero mid-neck seam!)
+            const upperNeckGeo = new THREE.CylinderGeometry(0.112, 0.106, 0.17, 36, 8, true);
+            const upperNeck = new THREE.Mesh(upperNeckGeo, materials.swanPlush);
+            upperNeck.position.set(0, 0.065, 0.0);
+            upperNeck.castShadow = true;
+            upperNeck.receiveShadow = true;
+            rig.head.add(upperNeck);
+
+            // 2. Sculpted White Plush Swan Cranium
+            const headGeo = new THREE.SphereGeometry(1, 52, 38);
+            const hPos = headGeo.attributes.position;
+            for (let i = 0; i < hPos.count; i++) {
+                const nx = hPos.getX(i);
+                const ny = hPos.getY(i);
+                const nz = hPos.getZ(i);
+                const p = deformHeadPoint(nx, ny, nz);
+                hPos.setXYZ(i, p.x, p.y, p.z);
+            }
+            headGeo.computeVertexNormals();
+            const headMesh = new THREE.Mesh(headGeo, materials.swanPlush);
+            headMesh.castShadow = true;
+            headMesh.receiveShadow = true;
+            rig.head.add(headMesh);
+
+            // 3. Signature Mute-Swan Black Velvet Facial Mask (Upper Knob + Winged Eye Lores + Sleek Beak Collar — Photo 2!)
+            const knobGeo = new THREE.SphereGeometry(0.044, 24, 18);
+            knobGeo.scale(1.15, 0.68, 0.92);
+            const knob = new THREE.Mesh(knobGeo, materials.maskBlack);
+            knob.position.set(0, HEAD_CY + 0.026, HEAD_CZ + 0.130);
+            knob.castShadow = true;
+            rig.head.add(knob);
+
+            [-1, 1].forEach(side => {
+                // Sleek velvety black upper lore arch sweeping from forehead knob under each eye and neatly around bill base
+                const upperLorePts = [
+                    new THREE.Vector3(0.0,           HEAD_CY + 0.025, HEAD_CZ + 0.138),
+                    new THREE.Vector3(side * 0.046,  HEAD_CY + 0.020, HEAD_CZ + 0.134),
+                    new THREE.Vector3(side * 0.088,  HEAD_CY + 0.010, HEAD_CZ + 0.114),
+                    new THREE.Vector3(side * 0.104,  HEAD_CY - 0.006, HEAD_CZ + 0.098),
+                    new THREE.Vector3(side * 0.095,  HEAD_CY - 0.036, HEAD_CZ + 0.110)
+                ];
+                const upperLoreCurve = new THREE.CatmullRomCurve3(upperLorePts);
+                const upperLoreTube = new THREE.Mesh(
+                    new THREE.TubeGeometry(upperLoreCurve, 28, 0.0155, 14, false),
+                    materials.maskBlack
+                );
+                upperLoreTube.castShadow = true;
+                rig.head.add(upperLoreTube);
+
+                // Thinner, neat black lower-jaw rim hugging strictly beneath the orange mandible (matches Photo 2!)
+                const lowerRimPts = [
+                    new THREE.Vector3(side * 0.094,  HEAD_CY - 0.036, HEAD_CZ + 0.112),
+                    new THREE.Vector3(side * 0.070,  HEAD_CY - 0.060, HEAD_CZ + 0.128),
+                    new THREE.Vector3(0.0,           HEAD_CY - 0.068, HEAD_CZ + 0.142)
+                ];
+                const lowerRimCurve = new THREE.CatmullRomCurve3(lowerRimPts);
+                const lowerRimTube = new THREE.Mesh(
+                    new THREE.TubeGeometry(lowerRimCurve, 18, 0.0095, 12, false),
+                    materials.maskBlack
+                );
+                rig.head.add(lowerRimTube);
+
+                // Winged black lore teardrop pad tucking cleanly underneath each eye (Photo 2!)
+                const lorePad = buildFlushHeadDisc(
+                    new THREE.Vector3(side * 0.44, 0.06, 0.89),
+                    0.26, 0.11, 0.004,
+                    materials.maskBlack,
+                    side * 0.24,
+                    24
+                );
+                rig.head.add(lorePad);
+            });
+
+            // Inner black base backing plate behind beak so zero white plush leaks through the mask rim
+            const maskBackGeo = new THREE.SphereGeometry(0.090, 24, 18);
+            maskBackGeo.scale(1.06, 0.56, 0.50);
+            const maskBack = new THREE.Mesh(maskBackGeo, materials.maskBlack);
+            maskBack.position.set(0, HEAD_CY - 0.018, HEAD_CZ + 0.118);
+            rig.head.add(maskBack);
+
+            // 4. Iconic Bright Orange-Red Mute Swan Bill (Clean Smooth Upper Bill + Lower Mandible — Photo 2!)
+            const upperBillGeo = buildSwanBillGeometry(true);
+            const upperBill = new THREE.Mesh(upperBillGeo, materials.beakOrange);
+            upperBill.position.set(0, HEAD_CY - 0.008, HEAD_CZ + 0.114);
+            upperBill.castShadow = true;
+            upperBill.receiveShadow = true;
+            rig.head.add(upperBill);
+
+            const lowerBillGeo = buildSwanBillGeometry(false);
+            const lowerBill = new THREE.Mesh(lowerBillGeo, materials.beakLowerOrange);
+            lowerBill.position.set(0, HEAD_CY - 0.014, HEAD_CZ + 0.112);
+            lowerBill.castShadow = true;
+            rig.head.add(lowerBill);
+
+            // Subtle sculpted dark oval swan nostrils on upper-mid slope of orange bill
+            [-1, 1].forEach(side => {
+                const nostrilGeo = new THREE.SphereGeometry(0.0068, 12, 10);
+                nostrilGeo.scale(0.60, 0.42, 1.65);
+                const nostril = new THREE.Mesh(nostrilGeo, materials.maskBlack);
+                nostril.position.set(side * 0.028, HEAD_CY + 0.006, HEAD_CZ + 0.218);
+                nostril.rotation.y = side * 0.20;
+                nostril.rotation.x = 0.26;
+                rig.head.add(nostril);
+            });
+
+            // 5. Expressive Glossy Black Eyes with Crisp White Rim & Bright Catchlights (Flush to Head — Photo 1 & 2!)
+            [-1, 1].forEach(side => {
+                const eyeDir = new THREE.Vector3(side * 0.37, 0.25, 0.89).normalize();
+
+                // Crisp thin white sclera outer rim
+                const sclera = buildFlushHeadDisc(eyeDir, 0.235, 0.245, 0.0045, materials.eyeWhite, -side * 0.08, 28);
+                rig.head.add(sclera);
+
+                // Large glossy black swan eye dome
+                const pupil = buildFlushHeadDisc(eyeDir, 0.195, 0.205, 0.0085, materials.eyeBlack, -side * 0.08, 28);
+                rig.head.add(pupil);
+
+                // Primary bright upper specular catchlight
+                const catchDir1 = new THREE.Vector3(side * 0.31, 0.31, 0.90).normalize();
+                const catch1 = buildFlushHeadDisc(catchDir1, 0.060, 0.060, 0.0135, materials.eyeWhite, 0, 16);
+                rig.head.add(catch1);
+
+                // Secondary tiny lower-outer sparkle catchlight
+                const catchDir2 = new THREE.Vector3(side * 0.43, 0.21, 0.88).normalize();
+                const catch2 = buildFlushHeadDisc(catchDir2, 0.028, 0.028, 0.0132, materials.eyeWhite, 0, 14);
+                rig.head.add(catch2);
+            });
+        }
+        buildSwanHead();
+
+        // ============================================================================
+        // 4C. HB KØGE STRIPED SLEEVES & ICONIC SPLAYED 5-FEATHER SWAN WING-HANDS
+        // ============================================================================
+        function buildArmAndWingHand(isLeft) {
+            const side = isLeft ? 1 : -1;
+            const shoulder = isLeft ? rig.leftShoulder : rig.rightShoulder;
+            const elbow = isLeft ? rig.leftElbow : rig.rightElbow;
+            const hand = isLeft ? rig.leftHand : rig.rightHand;
+
+            // Slight outward shoulder placement so arms clear the plump striped swan belly cleanly
+            shoulder.position.set(side * 0.275, 0.415, 0.0);
+            rig.torso.add(shoulder);
+
+            // Striped HB Køge Shoulder Cap
+            const shoulderCap = new THREE.Mesh(
+                new THREE.SphereGeometry(0.088, 22, 18),
+                materials.hbkBlack
+            );
+            shoulderCap.castShadow = true;
+            shoulder.add(shoulderCap);
+
+            // Short Black & Blue Striped Jersey Sleeve (Photo 2!)
+            const sleeveGeo = new THREE.CylinderGeometry(0.086, 0.078, 0.22, 24, 6);
+            const sleeve = new THREE.Mesh(sleeveGeo, materials.sleeve);
+            sleeve.position.set(0, -0.105, 0);
+            sleeve.castShadow = true;
+            sleeve.receiveShadow = true;
+            shoulder.add(sleeve);
+
+            // Elbow Joint & White Plush Feathered Forearm
+            elbow.position.set(0, -0.22, 0);
+            shoulder.add(elbow);
+
+            const elbowJoint = new THREE.Mesh(
+                new THREE.SphereGeometry(0.072, 18, 14),
+                materials.swanPlush
+            );
+            elbow.add(elbowJoint);
+
+            const forearmGeo = new THREE.CylinderGeometry(0.070, 0.064, 0.21, 22, 10);
+            const fPos = forearmGeo.attributes.position;
+            for (let i = 0; i < fPos.count; i++) {
+                const y = fPos.getY(i);
+                const fold = 1.0 + Math.sin(y * 42.0) * 0.032;
+                fPos.setX(i, fPos.getX(i) * fold * 1.06);
+                fPos.setZ(i, fPos.getZ(i) * fold * 0.92);
+            }
+            forearmGeo.computeVertexNormals();
+            const forearm = new THREE.Mesh(forearmGeo, materials.swanPlush);
+            forearm.position.set(0, -0.105, 0);
+            forearm.castShadow = true;
+            elbow.add(forearm);
+
+            // Hand Joint -> Iconic Splayed 5-Feather White Plush Swan Wing-Hand (Photo 2!)
+            hand.position.set(0, -0.215, 0);
+            elbow.add(hand);
+
+            // Broad flattened plush wing-palm
+            const palmGeo = new THREE.SphereGeometry(0.095, 24, 18);
+            palmGeo.scale(1.08, 1.05, 0.56);
+            const palm = new THREE.Mesh(palmGeo, materials.swanPlush);
+            palm.position.set(side * 0.008, -0.052, 0.004);
+            palm.castShadow = true;
+            hand.add(palm);
+
+            function makeSwanFeatherFinger(radius, length) {
+                const g = new THREE.Group();
+                // Gently flattened tapered plush feather lobe
+                const shaftGeo = new THREE.CylinderGeometry(radius * 0.94, radius * 0.72, length, 16, 6);
+                shaftGeo.scale(1.12, 1.0, 0.68);
+                const shaft = new THREE.Mesh(shaftGeo, materials.swanPlush);
+                shaft.position.y = -length * 0.5;
+                shaft.castShadow = true;
+                g.add(shaft);
+
+                const tipGeo = new THREE.SphereGeometry(radius * 0.76, 14, 12);
+                tipGeo.scale(1.12, 1.25, 0.68);
+                const tip = new THREE.Mesh(tipGeo, materials.swanPlush);
+                tip.position.y = -length;
+                tip.castShadow = true;
+                g.add(tip);
+
+                const baseGeo = new THREE.SphereGeometry(radius * 0.94, 12, 10);
+                baseGeo.scale(1.10, 1.0, 0.68);
+                g.add(new THREE.Mesh(baseGeo, materials.swanPlush));
+                return g;
+            }
+
+            // 5 Iconic Fanned Plush Swan Feather-Fingers (Exact Match to Photo 2's Wide Splayed Wing-Hands!)
+            const featherSpecs = [
+                // 1. Upper-inner thumb feather (pointing gently forward/inward)
+                { x: -side * 0.074, y: -0.048, z: 0.016, rotZ: -side * 0.88, rotX: 0.10, r: 0.026, len: 0.105 },
+                // 2. Index primary feather
+                { x: -side * 0.056, y: -0.108, z: 0.010, rotZ: -side * 0.42, rotX: 0.05, r: 0.027, len: 0.132 },
+                // 3. Long central primary feather
+                { x: -side * 0.004, y: -0.122, z: 0.004, rotZ: -side * 0.04, rotX: 0.02, r: 0.028, len: 0.148 },
+                // 4. Ring primary feather
+                { x:  side * 0.050, y: -0.110, z: -0.002, rotZ:  side * 0.34, rotX: -0.02, r: 0.026, len: 0.134 },
+                // 5. Outer secondary wing-tip feather
+                { x:  side * 0.086, y: -0.076, z: -0.008, rotZ:  side * 0.76, rotX: -0.05, r: 0.024, len: 0.106 }
+            ];
+
+            featherSpecs.forEach(f => {
+                const feather = makeSwanFeatherFinger(f.r, f.len);
+                feather.position.set(f.x, f.y, f.z);
+                feather.rotation.z = f.rotZ;
+                feather.rotation.x = f.rotX;
+                hand.add(feather);
+            });
+        }
+        buildArmAndWingHand(true);
+        buildArmAndWingHand(false);
+
+        // ============================================================================
+        // 4D. WHITE PLUSH SWAN BELLY/RUMP, TAIL FEATHERS, LEGS & ORANGE WEBBED FEET
+        // ============================================================================
+        const shoeGroups = [];
+
+        function buildPelvisTailLegsAndFeet() {
+            // Plump White Plush Swan Underbelly / Rump peeking cleanly beneath jersey hem (Photo 1 & 2!)
+            const bellyGeo = new THREE.SphereGeometry(0.285, 36, 26);
+            bellyGeo.scale(1.02, 0.68, 0.94);
+            const belly = new THREE.Mesh(bellyGeo, materials.swanPlush);
+            belly.position.set(0, -0.045, 0.0);
+            belly.castShadow = true;
+            belly.receiveShadow = true;
+            rig.pelvis.add(belly);
+
+            // Cute Upturned White Plush Swan Tail Tuft on Rig_Tail (gives unmistakable swan 360° silhouette!)
+            rig.tailGroup.position.set(0, -0.035, -0.235);
+            rig.pelvis.add(rig.tailGroup);
+
+            const tailSpecs = [
+                { x:  0.00, y:  0.025, z: -0.045, rx: -0.58, ry:  0.00, sx: 0.092, sy: 0.058, sz: 0.135 },
+                { x:  0.055, y: 0.012, z: -0.030, rx: -0.46, ry: -0.34, sx: 0.068, sy: 0.046, sz: 0.105 },
+                { x: -0.055, y: 0.012, z: -0.030, rx: -0.46, ry:  0.34, sx: 0.068, sy: 0.046, sz: 0.105 }
+            ];
+            tailSpecs.forEach(ts => {
+                const tGeo = new THREE.SphereGeometry(1, 20, 16);
+                tGeo.scale(ts.sx, ts.sy, ts.sz);
+                const tMesh = new THREE.Mesh(tGeo, materials.swanPlush);
+                tMesh.position.set(ts.x, ts.y, ts.z);
+                tMesh.rotation.set(ts.rx, ts.ry, 0);
+                tMesh.castShadow = true;
+                rig.tailGroup.add(tMesh);
+            });
+
+            // White Plush Swan Legs & Oversized Bright Orange Webbed Swan Feet
+            [true, false].forEach(isLeft => {
+                const side = isLeft ? 1 : -1;
+                const hip = isLeft ? rig.leftHip : rig.rightHip;
+                const knee = isLeft ? rig.leftKnee : rig.rightKnee;
+                const ankle = isLeft ? rig.leftAnkle : rig.rightAnkle;
+
+                hip.position.set(side * 0.122, -0.085, 0);
+                rig.pelvis.add(hip);
+
+                // Soft White Plush Swan Thighs (Matching Photo 2 loose plush costume legs!)
+                const thighGeo = new THREE.CylinderGeometry(0.116, 0.104, 0.32, 26, 14);
+                const thPos = thighGeo.attributes.position;
+                for (let i = 0; i < thPos.count; i++) {
+                    const y = thPos.getY(i);
+                    const fold = 1.0 + Math.sin(y * 38.0) * 0.045;
+                    thPos.setX(i, thPos.getX(i) * fold);
+                    thPos.setZ(i, thPos.getZ(i) * fold);
+                }
+                thighGeo.computeVertexNormals();
+                const thigh = new THREE.Mesh(thighGeo, materials.swanPlush);
+                thigh.position.set(0, -0.155, 0);
+                thigh.castShadow = true;
+                thigh.receiveShadow = true;
+                hip.add(thigh);
+
+                // Knee Joint
+                knee.position.set(0, -0.31, 0);
+                hip.add(knee);
+
+                // White Plush Lower Leg with soft costume drape
+                const calfGeo = new THREE.CylinderGeometry(0.102, 0.088, 0.28, 26, 16);
+                const cPos = calfGeo.attributes.position;
+                for (let i = 0; i < cPos.count; i++) {
+                    const y = cPos.getY(i);
+                    const fold = 1.0 + Math.sin(y * 44.0) * 0.048 + Math.cos(y * 24.0) * 0.022;
+                    cPos.setX(i, cPos.getX(i) * fold);
+                    cPos.setZ(i, cPos.getZ(i) * fold);
+                }
+                calfGeo.computeVertexNormals();
+                const calf = new THREE.Mesh(calfGeo, materials.swanPlush);
+                calf.position.set(0, -0.135, 0);
+                calf.castShadow = true;
+                knee.add(calf);
+
+                // Bright Orange Swan Ankle Stalk peeking above webbed foot
+                const orangeAnkleGeo = new THREE.CylinderGeometry(0.072, 0.078, 0.10, 20);
+                const orangeAnkle = new THREE.Mesh(orangeAnkleGeo, materials.footOrange);
+                orangeAnkle.position.set(0, -0.31, 0);
+                orangeAnkle.castShadow = true;
+                knee.add(orangeAnkle);
+
+                // Ankle Joint & Oversized Bright Orange Webbed Swan Foot
+                ankle.position.set(0, -0.35, 0);
+                knee.add(ankle);
+
+                const footGroup = new THREE.Group();
+                ankle.add(footGroup);
+                shoeGroups.push(footGroup);
+
+                // Plump Orange Heel & Instep Dome
+                const heelGeo = new THREE.SphereGeometry(0.104, 24, 18);
+                heelGeo.scale(0.95, 0.62, 1.15);
+                const heel = new THREE.Mesh(heelGeo, materials.footOrange);
+                heel.position.set(0, -0.010, 0.015);
+                heel.castShadow = true;
+                heel.receiveShadow = true;
+                footGroup.add(heel);
+
+                // Flat Sculpted 3-Toed Webbed Swan Foot Base (ExtrudeGeometry for crisp webbed scallops!)
+                const webShape = new THREE.Shape();
+                webShape.moveTo(-0.082, -0.085); // Heel left
+                webShape.quadraticCurveTo(-0.115, 0.02, -0.148, 0.215); // Outer-left toe side
+                webShape.quadraticCurveTo(-0.145, 0.255, -0.108, 0.242); // Left toe tip
+                webShape.quadraticCurveTo(-0.058, 0.205, -0.028, 0.268); // Left webbing scallop
+                webShape.quadraticCurveTo(0.0,    0.295,  0.028, 0.268); // Center toe tip
+                webShape.quadraticCurveTo(0.058,  0.205,  0.108, 0.242); // Right webbing scallop
+                webShape.quadraticCurveTo(0.145,  0.255,  0.148, 0.215); // Right toe tip
+                webShape.quadraticCurveTo(0.115,  0.02,   0.082, -0.085); // Outer-right toe side
+                webShape.quadraticCurveTo(0.0,   -0.115, -0.082, -0.085); // Rounded heel
+
+                const webGeo = new THREE.ExtrudeGeometry(webShape, {
+                    depth: 0.036,
+                    bevelEnabled: true,
+                    bevelThickness: 0.014,
+                    bevelSize: 0.012,
+                    bevelSegments: 4
+                });
+                webGeo.rotateX(Math.PI / 2); // Shape +Y becomes +Z (forward), depth goes -Y
+                const webFoot = new THREE.Mesh(webGeo, materials.footOrange);
+                webFoot.position.set(0, -0.024, 0.010);
+                webFoot.castShadow = true;
+                webFoot.receiveShadow = true;
+                footGroup.add(webFoot);
+
+                // Durable Dark-Orange Rubber Undersole Pad
+                const soleGeo = new THREE.ExtrudeGeometry(webShape, {
+                    depth: 0.014,
+                    bevelEnabled: true,
+                    bevelThickness: 0.004,
+                    bevelSize: 0.004,
+                    bevelSegments: 2
+                });
+                soleGeo.rotateX(Math.PI / 2);
+                const solePad = new THREE.Mesh(soleGeo, materials.footSoleDark);
+                solePad.position.set(0, -0.062, 0.010);
+                solePad.scale.set(0.96, 1.0, 0.96);
+                footGroup.add(solePad);
+
+                // 3 Plump Sculpted Orange Toe Ridges running across top of webbed foot
+                const toeAngles = [-0.36, 0.0, 0.36];
+                const toeLengths = [0.205, 0.235, 0.205];
+                toeAngles.forEach((ang, idx) => {
+                    const len = toeLengths[idx];
+                    const toeGroup = new THREE.Group();
+                    toeGroup.position.set(0, -0.022, 0.045);
+                    toeGroup.rotation.y = ang;
+
+                    const ridgeGeo = new THREE.CylinderGeometry(0.024, 0.036, len, 14);
+                    ridgeGeo.rotateX(Math.PI / 2);
+                    ridgeGeo.scale(1.0, 0.72, 1.0);
+                    const ridge = new THREE.Mesh(ridgeGeo, materials.footOrange);
+                    ridge.position.set(0, 0.008, len * 0.5);
+                    ridge.castShadow = true;
+                    toeGroup.add(ridge);
+
+                    const tipGeo = new THREE.SphereGeometry(0.028, 14, 12);
+                    tipGeo.scale(1.05, 0.72, 1.15);
+                    const tip = new THREE.Mesh(tipGeo, materials.footOrange);
+                    tip.position.set(0, 0.004, len);
+                    tip.castShadow = true;
+                    toeGroup.add(tip);
+
+                    footGroup.add(toeGroup);
+                });
+            });
+        }
+        buildPelvisTailLegsAndFeet();
+
+        // ============================================================================
+        // 5. CAPELLI SPORT STADION PITCH ENVIRONMENT (ISOLATED FROM mascotRoot!)
+        // ============================================================================
+        const environmentGroup = new THREE.Group();
+        environmentGroup.name = 'CapelliSportPitchEnvironment';
+        scene.add(environmentGroup);
+
+        function buildPitchEnvironment() {
+            const pitchCanvas = document.createElement('canvas');
+            pitchCanvas.width = 1024;
+            pitchCanvas.height = 1024;
+            const pctx = pitchCanvas.getContext('2d');
+
+            for (let i = 0; i < 16; i++) {
+                pctx.fillStyle = (i % 2 === 0) ? '#2f7e32' : '#3a8f3d';
+                pctx.fillRect(0, i * 64, 1024, 64);
+            }
+            pctx.strokeStyle = 'rgba(255,255,255,0.88)';
+            pctx.lineWidth = 10;
+            pctx.strokeRect(70, 70, 884, 884);
+            pctx.beginPath();
+            pctx.moveTo(70, 512);
+            pctx.lineTo(954, 512);
+            pctx.stroke();
+            pctx.beginPath();
+            pctx.arc(512, 512, 130, 0, Math.PI * 2);
+            pctx.stroke();
+
+            const pitchTex = new THREE.CanvasTexture(pitchCanvas);
+            pitchTex.encoding = THREE.sRGBEncoding;
+
+            const disc = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.35, 2.42, 0.08, 64),
+                new THREE.MeshStandardMaterial({ map: pitchTex, roughness: 0.92, metalness: 0.0 })
+            );
+            disc.position.y = -0.04;
+            disc.receiveShadow = true;
+            environmentGroup.add(disc);
+
+            const trimRing = new THREE.Mesh(
+                new THREE.TorusGeometry(2.38, 0.036, 12, 72),
+                new THREE.MeshStandardMaterial({ color: srgbColor(0x0d91dc), roughness: 0.5 })
+            );
+            trimRing.rotation.x = Math.PI / 2;
+            trimRing.position.y = 0.0;
+            environmentGroup.add(trimRing);
+        }
+        buildPitchEnvironment();
+
+        // ============================================================================
+        // 6. GROUND ZERO CALIBRATION & FM27 RIG VALIDATOR
+        // ============================================================================
+        function applyZeroBindPose() {
+            mascotRoot.position.set(0, 0, 0);
+            mascotRoot.rotation.set(0, 0, 0);
+
+            rig.pelvis.position.set(0, 0.80, 0);
+            rig.pelvis.rotation.set(0, 0, 0);
+            rig.torso.rotation.set(0, 0, 0);
+            rig.head.rotation.set(0, 0, 0);
+            rig.tailGroup.rotation.set(0, 0, 0);
+
+            // Slight natural arm outward angle so splayed 5-feather wing-hands clear the striped belly cleanly in Zero-Bind-Pose
+            rig.leftShoulder.rotation.set(0, 0, 0.14);
+            rig.leftElbow.rotation.set(0, 0, 0.04);
+            rig.leftHand.rotation.set(0, 0, 0);
+
+            rig.rightShoulder.rotation.set(0, 0, -0.14);
+            rig.rightElbow.rotation.set(0, 0, -0.04);
+            rig.rightHand.rotation.set(0, 0, 0);
+
+            rig.leftHip.rotation.set(0, 0, 0);
+            rig.leftKnee.rotation.set(0, 0, 0);
+            rig.leftAnkle.rotation.set(0, 0, 0);
+
+            rig.rightHip.rotation.set(0, 0, 0);
+            rig.rightKnee.rotation.set(0, 0, 0);
+            rig.rightAnkle.rotation.set(0, 0, 0);
+
+            mascotRoot.updateMatrixWorld(true);
+        }
+
+        function calibrateFeetToGroundZero() {
+            applyZeroBindPose();
+            const box = new THREE.Box3();
+            shoeGroups.forEach(g => box.expandByObject(g));
+            const offsetY = -box.min.y;
+            shoeGroups.forEach(g => { g.position.y += offsetY; });
+            mascotRoot.updateMatrixWorld(true);
+        }
+
+        function validateFM27Rig() {
+            applyZeroBindPose();
+            let foundCount = 0;
+            REQUIRED_RIG_NODES.forEach(name => {
+                if (mascotRoot.getObjectByName(name)) foundCount++;
+            });
+
+            const box = new THREE.Box3().setFromObject(mascotRoot);
+            const minY = box.min.y;
+            const maxY = box.max.y;
+            const pitchIsolated = !mascotRoot.children.includes(environmentGroup);
+
+            let verts = 0, tris = 0;
+            mascotRoot.traverse(obj => {
+                if (obj.isMesh && obj.geometry) {
+                    const p = obj.geometry.attributes.position;
+                    if (p) verts += p.count;
+                    if (obj.geometry.index) tris += obj.geometry.index.count / 3;
+                    else if (p) tris += p.count / 3;
+                }
+            });
+
+            document.getElementById('stat-verts').textContent = Math.round(verts).toLocaleString();
+            document.getElementById('stat-tris').textContent = Math.round(tris).toLocaleString();
+            document.getElementById('stat-miny').textContent = `${minY.toFixed(3)}m`;
+
+            const ok = (foundCount === 16) && (Math.abs(minY) < 0.001) && pitchIsolated;
+            document.getElementById('header-rig-badge').textContent =
+                `${foundCount}/16 Rig Nodes ${ok ? 'OK' : 'WARN'} | Y=${minY.toFixed(3)}m`;
+            document.getElementById('val-joints').textContent = `${foundCount}/16 Verified`;
+            document.getElementById('val-miny').textContent = `${minY.toFixed(4)}m (Height ${maxY.toFixed(2)}m)`;
+            document.getElementById('val-pitch').textContent = pitchIsolated ? '✓ Excluded from .GLB' : '✗ Pitch Inside Root!';
+        }
+
+        calibrateFeetToGroundZero();
+        validateFM27Rig();
+
+        // ============================================================================
+        // 7. POSES & LIVE FM27 PROCEDURAL ANIMATIONS (INCLUDING MascotBirdWingFlap!)
+        // ============================================================================
+        let currentPose = 'cheer';
+        let isAnimating = true;
+        const clock = new THREE.Clock();
+
+        function setMascotPose(pose) {
+            currentPose = pose;
+            document.querySelectorAll('.pose-btn, .plugin-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.getElementById(`btn-pose-${pose}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            applyPoseAtTime(clock.getElapsedTime());
+        }
+
+        function applyPoseAtTime(t) {
+            applyZeroBindPose();
+            const anim = isAnimating ? 1 : 0;
+
+            if (currentPose === 'bind') {
+                return;
+            }
+
+            if (currentPose === 'cheer') {
+                // Iconic Photo 2 Open-Wing Welcome Pose!
+                const breathe = Math.sin(t * 2.4) * 0.015 * anim;
+                rig.pelvis.position.y = 0.80 + breathe;
+                rig.head.rotation.y = Math.sin(t * 1.4) * 0.08 * anim;
+                rig.head.rotation.x = -0.04 + Math.sin(t * 2.4) * 0.03 * anim;
+
+                rig.leftShoulder.rotation.set(-0.22, 0.15, 0.72 + Math.sin(t * 3.0) * 0.06 * anim);
+                rig.leftElbow.rotation.set(-0.35, 0.12, 0.25);
+                rig.leftHand.rotation.set(0, -0.35, 0.12);
+
+                rig.rightShoulder.rotation.set(-0.22, -0.15, -0.72 - Math.sin(t * 3.0) * 0.06 * anim);
+                rig.rightElbow.rotation.set(-0.35, -0.12, -0.25);
+                rig.rightHand.rotation.set(0, 0.35, -0.12);
+
+                rig.tailGroup.rotation.x = Math.sin(t * 4.2) * 0.08 * anim;
+            } else if (currentPose === 'flap') {
+                // FM27 MascotBirdWingFlap Signature Pose Preview!
+                const flap = Math.sin(t * 7.5) * anim;
+                rig.pelvis.position.y = 0.80 + Math.abs(flap) * 0.045;
+                rig.torso.rotation.x = 0.08 - flap * 0.05;
+                rig.head.rotation.x = -0.06 + flap * 0.05;
+                rig.head.rotation.y = Math.sin(t * 2.2) * 0.12 * anim;
+
+                rig.leftShoulder.rotation.set(-0.15, 0.0, 1.18 + flap * 0.52);
+                rig.leftElbow.rotation.set(0.0, 0.0, 0.18 + flap * 0.22);
+                rig.leftHand.rotation.set(0, -0.18, flap * 0.24);
+
+                rig.rightShoulder.rotation.set(-0.15, 0.0, -1.18 - flap * 0.52);
+                rig.rightElbow.rotation.set(0.0, 0.0, -0.18 - flap * 0.22);
+                rig.rightHand.rotation.set(0, 0.18, -flap * 0.24);
+
+                rig.tailGroup.rotation.x = flap * 0.18;
+            } else if (currentPose === 'salute') {
+                const wave = Math.sin(t * 5.2) * 0.28 * anim;
+                rig.torso.rotation.z = -0.04;
+                rig.head.rotation.z = 0.06;
+                rig.head.rotation.y = 0.10;
+
+                rig.leftShoulder.rotation.set(-0.25, 0.10, 2.32 + wave * 0.5);
+                rig.leftElbow.rotation.set(0.0, 0.0, 0.32 + wave);
+                rig.leftHand.rotation.set(0, 0, wave * 0.4);
+
+                rig.rightShoulder.rotation.set(0.06, 0, -0.45);
+                rig.rightElbow.rotation.set(-0.42, 0, -0.25);
+            } else if (currentPose === 'walk') {
+                const w = t * 5.2 * anim;
+                const s = Math.sin(w);
+                rig.pelvis.position.y = 0.80 + Math.abs(s) * 0.04;
+                rig.pelvis.rotation.z = s * 0.05;
+                rig.torso.rotation.y = -s * 0.10;
+                rig.head.rotation.y = s * 0.08;
+                rig.head.rotation.x = Math.sin(w * 2) * 0.04;
+
+                rig.leftHip.rotation.x = s * 0.45;
+                rig.leftKnee.rotation.x = Math.max(0, -s) * 0.55;
+                rig.rightHip.rotation.x = -s * 0.45;
+                rig.rightKnee.rotation.x = Math.max(0, s) * 0.55;
+
+                rig.leftShoulder.rotation.set(-s * 0.42, 0, 0.32);
+                rig.leftElbow.rotation.x = -0.25;
+                rig.rightShoulder.rotation.set(s * 0.42, 0, -0.32);
+                rig.rightElbow.rotation.x = -0.25;
+                rig.tailGroup.rotation.y = s * 0.16;
+            } else if (currentPose === 'goal') {
+                const j = Math.abs(Math.sin(t * 5.4)) * anim;
+                const flap = Math.sin(t * 10.8) * anim;
+                rig.pelvis.position.y = 0.80 + j * 0.28;
+                rig.torso.rotation.x = -0.10 * j;
+                rig.head.rotation.x = -0.12;
+                rig.leftShoulder.rotation.set(-0.2, 0, 2.15 + flap * 0.35);
+                rig.rightShoulder.rotation.set(-0.2, 0, -2.15 - flap * 0.35);
+                rig.leftHip.rotation.x = -0.32 * j;
+                rig.leftKnee.rotation.x = 0.58 * j;
+                rig.rightHip.rotation.x = -0.32 * j;
+                rig.rightKnee.rotation.x = 0.58 * j;
+                rig.tailGroup.rotation.x = 0.22 * j;
+            } else if (currentPose === 'sad') {
+                const sway = Math.sin(t * 2.0) * 0.05 * anim;
+                rig.pelvis.position.y = 0.74;
+                rig.torso.rotation.x = 0.24;
+                rig.head.rotation.x = 0.32;
+                rig.head.rotation.z = sway;
+                rig.leftShoulder.rotation.set(0.35, 0, 0.22);
+                rig.leftElbow.rotation.set(-0.45, 0, 0.15);
+                rig.rightShoulder.rotation.set(0.35, 0, -0.22);
+                rig.rightElbow.rotation.set(-0.45, 0, -0.15);
+                rig.leftHip.rotation.x = -0.22;
+                rig.leftKnee.rotation.x = 0.32;
+                rig.rightHip.rotation.x = -0.22;
+                rig.rightKnee.rotation.x = 0.32;
+            } else if (currentPose === 'angry') {
+                const shake = Math.sin(t * 12.0) * 0.14 * anim;
+                rig.torso.rotation.x = 0.14;
+                rig.head.rotation.y = shake;
+                rig.head.rotation.x = 0.08;
+                rig.leftShoulder.rotation.set(-1.15, 0.12, 0.55 + Math.sin(t * 8) * 0.18 * anim);
+                rig.leftElbow.rotation.x = -0.25;
+                rig.rightShoulder.rotation.set(-0.35, 0, -0.82 - Math.sin(t * 8) * 0.15 * anim);
+                rig.rightElbow.rotation.set(-0.55, 0, -0.35);
+            }
+        }
+
+        // ============================================================================
+        // 8. CAMERA PRESETS, LIGHTING & UI CONTROLS
+        // ============================================================================
+        let camTween = null;
+
+        function setCameraPreset(preset) {
+            const presets = {
+                front: { pos: [0.38, 1.24, 3.95], target: [0, 1.00, 0] },
+                back:  { pos: [-0.45, 1.24, -3.95], target: [0, 1.00, 0] },
+                face:  { pos: [0.42, 1.76, 1.28], target: [0, 1.74, 0.08] },
+                wings: { pos: [0.65, 1.25, 2.35], target: [0, 1.12, 0.04] },
+                side:  { pos: [3.45, 1.22, 0.25], target: [0, 1.00, 0.05] }
+            };
+            const p = presets[preset] || presets.front;
+            camTween = {
+                startPos: camera.position.clone(),
+                endPos: new THREE.Vector3(...p.pos),
+                startTarget: controls.target.clone(),
+                endTarget: new THREE.Vector3(...p.target),
+                t: 0
+            };
+        }
+
+        function toggleAnimation() {
+            isAnimating = document.getElementById('toggle-anim').checked;
+        }
+        function togglePitch() {
+            environmentGroup.visible = document.getElementById('toggle-pitch').checked;
+        }
+        function toggleWireframe() {
+            const wf = document.getElementById('toggle-wireframe').checked;
+            Object.values(materials).forEach(m => { if (m) m.wireframe = wf; });
+        }
+        function setLighting(mode) {
+            ['matchday', 'floodlight', 'studio'].forEach(id => {
+                const btn = document.getElementById(`light-${id}`);
+                btn.className = id === mode
+                    ? 'py-1.5 rounded-lg bg-sky-600/35 border border-sky-400 text-sky-200 text-[11px] font-semibold cursor-pointer'
+                    : 'py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px] font-medium cursor-pointer';
+            });
+            if (mode === 'matchday') {
+                scene.background.setHex(0x070d19);
+                hemiLight.intensity = 0.78;
+                keyLight.intensity = 1.18;
+                keyLight.color.setHex(0xfff9f0);
+                rimLight.intensity = 0.52;
+                rimLight.color.setHex(0x38bdf8);
+            } else if (mode === 'floodlight') {
+                scene.background.setHex(0x030712);
+                hemiLight.intensity = 0.46;
+                keyLight.intensity = 1.45;
+                keyLight.color.setHex(0xe8f4ff);
+                rimLight.intensity = 0.92;
+                rimLight.color.setHex(0x0ea5e9);
+            } else {
+                scene.background.setHex(0x111827);
+                hemiLight.intensity = 0.95;
+                keyLight.intensity = 1.05;
+                keyLight.color.setHex(0xffffff);
+                rimLight.intensity = 0.38;
+                rimLight.color.setHex(0xffffff);
+            }
+        }
+        function toggleTextureModal(show) {
+            const m = document.getElementById('texture-modal');
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+        }
+
+        // ============================================================================
+        // 9. FM27 UNITY-CLEAN ZERO-POSE .GLB & .OBJ EXPORTERS
+        // ============================================================================
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function exportGLB() {
+            const status = document.getElementById('export-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Exporting FM27 Zero-Pose .GLB...';
+
+            const savedPose = currentPose;
+            const savedAnim = isAnimating;
+            isAnimating = false;
+            applyZeroBindPose();
+
+            const savedBumpMaps = new Map();
+            Object.values(materials).forEach(mat => {
+                if (mat && mat.bumpMap) {
+                    savedBumpMaps.set(mat, mat.bumpMap);
+                    mat.bumpMap = null;
+                    mat.needsUpdate = true;
+                }
+            });
+
+            setTimeout(() => {
+                const exporter = new THREE.GLTFExporter();
+                exporter.parse(
+                    mascotRoot,
+                    function (result) {
+                        savedBumpMaps.forEach((bMap, mat) => {
+                            mat.bumpMap = bMap;
+                            mat.needsUpdate = true;
+                        });
+                        isAnimating = savedAnim;
+                        setMascotPose(savedPose);
+
+                        const blob = new Blob([result], { type: 'model/gltf-binary' });
+                        triggerDownload(blob, 'HBKoge_Svanen_Svante_FM27_ZeroPose.glb');
+                        status.textContent = '✓ Downloaded HBKoge_Svanen_Svante_FM27_ZeroPose.glb';
+                        setTimeout(() => status.classList.add('hidden'), 4500);
+                    },
+                    { binary: true }
+                );
+            }, 60);
+        }
+
+        function exportOBJ() {
+            const exporter = new THREE.OBJExporter();
+            const objText = exporter.parse(mascotRoot);
+            triggerDownload(new Blob([objText], { type: 'text/plain' }), 'HBKoge_Svanen_Svante_FM27.obj');
+        }
+
+        // ============================================================================
+        // 10. RENDER LOOP & RESIZE HANDLER
+        // ============================================================================
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        setMascotPose('cheer');
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+            if (isAnimating) applyPoseAtTime(t);
+
+            if (camTween) {
+                camTween.t = Math.min(1, camTween.t + 0.06);
+                const ease = 1 - Math.pow(1 - camTween.t, 3);
+                camera.position.lerpVectors(camTween.startPos, camTween.endPos, ease);
+                controls.target.lerpVectors(camTween.startTarget, camTween.endTarget, ease);
+                if (camTween.t >= 1) camTween = null;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+    <script src="bundle_bridge.js"></script>
+</body>
+</html>
