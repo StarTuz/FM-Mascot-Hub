@@ -268,3 +268,11 @@ Verify after launching Football Manager in `BepInEx/LogOutput.log`:
 ```text
 [Info   :FMMascotMod] Loaded 58 mascot mapping(s) from mascot_mappings.json.
 ```
+
+---
+
+## 10. License, Credits & Disclaimer
+
+- **Software License**: The code and tooling in this repository are released under the **[MIT License](./LICENSE)**.
+- **Credits**: Built as a community companion to **[FMMascotMod – Over 50 Living 3D Club Mascots for FM27 & FM26!](https://sortitoutsi.net/content/78459/fmmascotmod-over-50-living-3d-club-mascots)** by **Joni9**. `Mascot-Prompt-File.html` is derived from Joni9's original `Make-your-own-Mascot` rig template.
+- **Trademarks & Fan-Content Disclaimer**: This is an unofficial, non-commercial fan modding toolkit. All football club names, crests, kits, sponsors, and real-world mascot likenesses (including Southend United FC, Stade Brestois 29, HB Køge, and Football Manager / Sports Interactive) remain the trademarks and intellectual property of their respective owners. The MIT License applies solely to the software/code in this repository and does not grant rights to any third-party trademarks or club branding.
