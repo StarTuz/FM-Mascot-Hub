@@ -3,6 +3,16 @@
 All notable changes to **FMMascot Studio & Unity Hub** are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/) (`VERSION` is the single source of truth read by `studio_server.py` and surfaced in `/api/health` and the Studio Hub UI).
 
+## [1.0.1] — 2026-12-18
+### FM27 Stadium Forward+ & Shadow Lighting Calibration Fix
+- **Fixed dark/shaded in-game mascot lighting** (`BuildMascotBundle.cs`, `FM27_URP_Asset`, `FM27_URP_Renderer`):
+  - Upgraded `FM27_URP_Renderer` to `RenderingMode.ForwardPlus` and enabled Reflection Probe Blending, Box Projection, Soft Shadows, and Additional Light Shadows on `FM27_URP_Asset` so Unity compiles `FORWARD_PLUS` and `_GlossyEnvironmentCubeMap` shader variants needed by FM27's stadium lighting.
+  - Matched official `FMMascotMod` plush material calibration (`Metallic = 0.0`, `Smoothness = 0.12`, `_SpecularHighlights = OFF` / `_SPECULARHIGHLIGHTS_OFF`, `_Cull = 0` / `_DOUBLESIDED_ON`, plus subtle 18% self-lit ambient fill via `_EmissionColor = baseColor * 0.18`, `_EmissionMap = _BaseMap`, and `_EMISSION`) so mascots stay bright and readable in overcast or shadowed stadium corners.
+- **Enhanced Binary & Runtime Inspection** (`verify_bundle.py`, `PreviewMascotBundle.cs`):
+  - Added `Forward+/EnvProbe` variant check to `verify_bundle.py`.
+  - Added `InspectBundleCLI` method to `PreviewMascotBundle.cs` for auditing material properties, shader keywords, and renderer settings inside any compiled `.bundle`.
+- **Rebuilt & Verified Bundles**: Recompiled Zef le Pirate, Svanen Svante, Rocksea the Seal, and Kiwi Kickers with `Forward+/EnvProbe: OK` (`VERDICT: PASS`).
+
 ## [1.0.0] — 2026-12-17
 ### Complete End-to-End FM27 Mascot Authoring, Unity Compiler & Mapping Suite
 - **Added `Svanen_Svante_FM27.html` (HB Køge • Club ID `27035536`)**:

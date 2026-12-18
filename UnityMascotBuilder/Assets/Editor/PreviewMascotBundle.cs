@@ -376,6 +376,74 @@ public static class FMMascotBundlePreviewer
         PlayerSettings.colorSpace = ColorSpace.Linear;
     }
 
+    public static void InspectBundleCLI()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string bundlePath = GetArg(args, "-bundlePath");
+        if (string.IsNullOrEmpty(bundlePath) || !File.Exists(bundlePath))
+        {
+            Debug.LogError($"[FMMascotInspect] Missing -bundlePath: {bundlePath}");
+            EditorApplication.Exit(1);
+            return;
+        }
+        AssetBundle bundle = null;
+        try
+        {
+            AssetBundle.UnloadAllAssetBundles(true);
+            bundle = AssetBundle.LoadFromFile(bundlePath);
+            string[] names = bundle.GetAllAssetNames();
+            GameObject prefab = null;
+            foreach (string n in names)
+            {
+                if (n.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+                {
+                    prefab = bundle.LoadAsset<GameObject>(n);
+                    break;
+                }
+            }
+            var seenMats = new HashSet<Material>();
+            var renderers = prefab.GetComponentsInChildren<Renderer>(true);
+            Debug.Log($"[FMMascotInspect] === {Path.GetFileName(bundlePath)} (Renderers={renderers.Length}) ===");
+            if (renderers.Length > 0)
+            {
+                var r0 = renderers[0];
+                Debug.Log($"[FMMascotInspect] Renderer[0] '{r0.name}': cast={r0.shadowCastingMode} recv={r0.receiveShadows} lightProbes={r0.lightProbeUsage} reflProbes={r0.reflectionProbeUsage} motion={r0.motionVectorGenerationMode} layer={r0.gameObject.layer}");
+            }
+            int matPrinted = 0;
+            foreach (var r in renderers)
+            {
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !seenMats.Add(m)) continue;
+                    if (matPrinted < 8)
+                    {
+                        Color bc = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.clear;
+                        Color ec = m.HasProperty("_EmissionColor") ? m.GetColor("_EmissionColor") : Color.clear;
+                        float met = m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : -1f;
+                        float smo = m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : -1f;
+                        float spec = m.HasProperty("_SpecularHighlights") ? m.GetFloat("_SpecularHighlights") : -1f;
+                        float env = m.HasProperty("_EnvironmentReflections") ? m.GetFloat("_EnvironmentReflections") : -1f;
+                        float recv = m.HasProperty("_ReceiveShadows") ? m.GetFloat("_ReceiveShadows") : -1f;
+                        float surf = m.HasProperty("_Surface") ? m.GetFloat("_Surface") : -1f;
+                        Texture bm = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+                        string bmInfo = bm != null ? $"{bm.name}({bm.width}x{bm.height},sRGB={(bm is Texture2D t2 ? t2.isDataSRGB.ToString() : "?")})" : "null";
+                        string kws = string.Join(",", m.shaderKeywords);
+                        Debug.Log($"[FMMascotInspect] Mat '{m.name}': shader='{m.shader.name}' q={m.renderQueue} base=({bc.r:F3},{bc.g:F3},{bc.b:F3},{bc.a:F2}) emiss=({ec.r:F3},{ec.g:F3},{ec.b:F3}) met={met:F2} smo={smo:F2} spec={spec:F1} env={env:F1} recv={recv:F1} surf={surf:F1} map={bmInfo} kws=[{kws}] giFlags={m.globalIlluminationFlags}");
+                        matPrinted++;
+                    }
+                }
+            }
+            bundle.Unload(true);
+            EditorApplication.Exit(0);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("[FMMascotInspect] FAILED: " + ex);
+            if (bundle != null) bundle.Unload(true);
+            EditorApplication.Exit(2);
+        }
+    }
+
     private static string GetArg(string[] args, string name)
     {
         for (int i = 0; i < args.Length - 1; i++)

@@ -1,6 +1,6 @@
 # FMMascot — Custom 3D Club Mascots & Local Unity Pipeline for FM26 / FM27 (`FMMascotMod`)
 
-**Version:** `v1.0.0` (see [`VERSION`](./VERSION) and [`CHANGELOG.md`](./CHANGELOG.md))
+**Version:** `v1.0.1` (see [`VERSION`](./VERSION) and [`CHANGELOG.md`](./CHANGELOG.md))
 
 End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilation, 4-angle runtime visual verification, and FM27 `mascot_mappings.json` management toolkit built for the Football Manager (`FM26` / `FM27`) **[FMMascotMod – Over 50 Living 3D Club Mascots for FM27 & FM26!](https://sortitoutsi.net/content/78459/fmmascotmod-over-50-living-3d-club-mascots)** BepInEx plugin (by Joni9).
 
@@ -69,7 +69,7 @@ External Community .glb ───────┘         │
 | [`UnityMascotBuilder/`](./UnityMascotBuilder/Assets/Editor/) | Unity 6 URP | All Clubs | Headless Unity `6000.0.51f1` project (`com.unity.render-pipelines.universal: 17.0.4`) containing `BuildMascotBundle.cs` (37 KB), `PreviewMascotBundle.cs` (17 KB), and `compat_lib/libxml2.so.2`. |
 | [`bundles/`](./bundles/) | 18 MB | Output | Compiled `.bundle` files, `.manifest` files, Unity build/preview logs, and `*_unity_preview.png` 4-angle sheets. |
 | [`exports/`](./exports/) | Staging | Output | Intermediate Zero-Pose `.glb` files uploaded from browser studios or external uploads before Unity compilation. |
-| [`VERSION`](./VERSION) & [`CHANGELOG.md`](./CHANGELOG.md) | Release | `v1.0.0` | Single-source-of-truth SemVer version read by `studio_server.py` (`/api/health` + Hub badge) and release history. |
+| [`VERSION`](./VERSION) & [`CHANGELOG.md`](./CHANGELOG.md) | Release | `v1.0.1` | Single-source-of-truth SemVer version read by `studio_server.py` (`/api/health` + Hub badge) and release history. |
 
 All HTML studios are self-contained single-file apps loading **Tailwind CSS** (`cdn.tailwindcss.com`), **Google Fonts** (`Inter`, `Chakra Petch`), and **Three.js `r128`** (`three.min.js`, `OrbitControls.js`, `GLTFExporter.js`, `OBJExporter.js`), plus `<script src="bundle_bridge.js"></script>`.
 
@@ -251,6 +251,7 @@ python3 verify_bundle.py ./bundles/<name>.bundle
 11. **Two-Sheet Closed Cloth Meshes for Handheld Flags**: Build flags as front + back sheets (`±halfThick`) with reversed back triangle winding and mirrored back UVs so flag text reads cleanly on both sides under single-sided Unity shaders.
 12. **Keep All 16 `Rig_*` Nodes Present**: Even when a mascot has no visible tail, retain an empty `THREE.Group()` named `Rig_Tail` under `Rig_Pelvis` so `FMMascotMod.dll` passes `16/16` rig validation cleanly.
 13. **`HomeTeamId=-1, AwayTeamId=-1, StadiumId=-1` in `BepInEx/LogOutput.log`**: Note that `-1, -1, -1` always prints once on the pre-match menu/dressing room. If it *stays* `-1` during a live 3D match (preventing spawns under `StrictIdMatchOnly = true`), install **BassyBoy's `StadiumInjection`** (even without custom stadiums) or `FMActionLink` — `FMMascotMod` v2.1.0 reads live match IDs via `TryDetectMatchIdsFromScene()` from those companion plugins.
+14. **Preventing Dark / Shadowed Mascots in FM27 Stadiums (`v1.0.1`)**: FM27 renders stadiums in **URP Forward+ with Reflection Probes**. Building with legacy `Forward` strips `FORWARD_PLUS` & `_GlossyEnvironmentCubeMap` shader variants, causing mascots to crush dark in stadium shade. `BuildMascotBundle.cs` enforces `RenderingMode.ForwardPlus` + Reflection Probe Blending/Box Projection + Soft/Additional Shadows on `FM27_URP_Asset`, and matches official `FMMascotMod` plush lighting (`Metallic=0`, `Smoothness=0.12`, `_SPECULARHIGHLIGHTS_OFF`, `_DOUBLESIDED_ON`, and `_EmissionColor = baseColor * 0.18` with `_EmissionMap = _BaseMap`).
 
 ---
 

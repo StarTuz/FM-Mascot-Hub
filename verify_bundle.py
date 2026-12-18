@@ -106,6 +106,8 @@ def verify_bundle(path: str) -> int:
     prefabs = sorted(s for s in strs if ".prefab" in s.lower())
     has_urp_lit = any("Universal Render Pipeline/Lit" in s for s in strs)
     has_forward_pass = (b"UniversalForward" in cab) and (b"ForwardLit" in cab)
+    has_forward_plus = cab.count(b"FORWARD_PLUS") >= 2
+    has_env_cubemap = b"_GlossyEnvironmentCubeMap" in cab
     dxbc_count = cab.count(b"DXBC")
     found_rig = [r for r in REQUIRED_RIG if r in strs]
     missing_rig = [r for r in REQUIRED_RIG if r not in strs]
@@ -114,7 +116,7 @@ def verify_bundle(path: str) -> int:
     print(f"Bundle: {os.path.basename(path)} ({len(data):,} bytes)")
     print(f"  Header: sig={sig} fmt={ver} engine={ver_engine} compType={flags & 0x3F} (expect 3=LZ4HC)")
     print(f"  SerializedFile: sf_ver={sf_ver} engine={sf_engine} targetPlatform={target_plat} (expect 19=Win64)")
-    print(f"  URP/Lit shader: {'OK' if has_urp_lit else 'MISSING'} | ForwardLit/UniversalForward: {'OK' if has_forward_pass else 'STRIPPED (WILL RENDER PINK!)'} | DXBC chunks: {dxbc_count}")
+    print(f"  URP/Lit shader: {'OK' if has_urp_lit else 'MISSING'} | ForwardLit/UniversalForward: {'OK' if has_forward_pass else 'STRIPPED (WILL RENDER PINK!)'} | Forward+/EnvProbe: {'OK' if (has_forward_plus and has_env_cubemap) else 'PARTIAL'} | DXBC chunks: {dxbc_count}")
     print(f"  Prefabs: {prefabs}")
     print(f"  Rig joints: {len(found_rig)}/{len(REQUIRED_RIG)} (missing: {missing_rig})")
     if flag_props:

@@ -197,8 +197,9 @@ public static class FMMascotBundleBuilder
                 mat.name = $"Mat_mascot_{mIdx}";
 
                 Color baseColor = Color.white;
-                float metallic = 0.04f;
-                float roughness = 0.8f;
+                Texture2D baseTex = null;
+                Vector2 texScale = Vector2.one;
+                Vector2 texOffset = Vector2.zero;
 
                 if (matObj.TryGetValue("pbrMetallicRoughness", out object pbrRaw) && pbrRaw is Dictionary<string, object> pbr)
                 {
@@ -213,45 +214,63 @@ public static class FMMascotBundleBuilder
                         baseColor = new Color(lr, lg, lb, la).gamma;
                     }
 
-                    metallic = GetFloat(pbr, "metallicFactor", 0.04f);
-                    roughness = GetFloat(pbr, "roughnessFactor", 0.8f);
-
                     if (pbr.TryGetValue("baseColorTexture", out object bctRaw) && bctRaw is Dictionary<string, object> bct)
                     {
                         int texIdx = GetInt(bct, "index", -1);
                         if (texIdx >= 0 && texIdx < unityTextures.Count && unityTextures[texIdx] != null)
                         {
-                            mat.SetTexture("_BaseMap", unityTextures[texIdx]);
-                            mat.SetTexture("_MainTex", unityTextures[texIdx]);
+                            baseTex = unityTextures[texIdx];
+                            mat.SetTexture("_BaseMap", baseTex);
+                            mat.SetTexture("_MainTex", baseTex);
 
                             // Apply KHR_texture_transform (e.g. repeat 3x3 on plush textures)
                             if (bct.TryGetValue("extensions", out object extRaw) && extRaw is Dictionary<string, object> exts &&
                                 exts.TryGetValue("KHR_texture_transform", out object ttRaw) && ttRaw is Dictionary<string, object> tt)
                             {
-                                Vector2 scale = Vector2.one;
-                                Vector2 offset = Vector2.zero;
                                 var sc = GetList(tt, "scale");
                                 if (sc != null && sc.Count >= 2)
-                                    scale = new Vector2(ToFloat(sc[0]), ToFloat(sc[1]));
+                                    texScale = new Vector2(ToFloat(sc[0]), ToFloat(sc[1]));
                                 var of = GetList(tt, "offset");
                                 if (of != null && of.Count >= 2)
-                                    offset = new Vector2(ToFloat(of[0]), ToFloat(of[1]));
+                                    texOffset = new Vector2(ToFloat(of[0]), ToFloat(of[1]));
 
                                 // Convert glTF top-left UV offset to Unity bottom-left UV offset
-                                Vector2 unityOffset = new Vector2(offset.x, 1f - offset.y - scale.y);
-                                mat.SetTextureScale("_BaseMap", scale);
-                                mat.SetTextureOffset("_BaseMap", unityOffset);
-                                mat.SetTextureScale("_MainTex", scale);
-                                mat.SetTextureOffset("_MainTex", unityOffset);
+                                texOffset = new Vector2(texOffset.x, 1f - texOffset.y - texScale.y);
+                                mat.SetTextureScale("_BaseMap", texScale);
+                                mat.SetTextureOffset("_BaseMap", texOffset);
+                                mat.SetTextureScale("_MainTex", texScale);
+                                mat.SetTextureOffset("_MainTex", texOffset);
                             }
                         }
                     }
                 }
 
+                // Match FMMascotMod's calibrated FM27 stadium plush lighting (matches official bundles like Lyon & Sammy):
+                // - Matte non-metallic plush (Metallic=0, Smoothness=0.12, SpecularHighlights=OFF) so shadowed faces don't darken
+                // - Double-sided rendering (_Cull=0, _DOUBLESIDED_ON)
+                // - Subtle 18% self-lit ambient fill (_EmissionColor = baseColor * 0.18 + _EmissionMap = _BaseMap)
+                //   so mascots remain bright & readable in overcast / shaded stadium corners
                 mat.SetColor("_BaseColor", baseColor);
                 mat.SetColor("_Color", baseColor);
-                mat.SetFloat("_Metallic", metallic);
-                mat.SetFloat("_Smoothness", Mathf.Clamp01(1f - roughness));
+                mat.SetFloat("_Metallic", 0f);
+                mat.SetFloat("_Smoothness", 0.12f);
+                mat.SetFloat("_SpecularHighlights", 0f);
+                mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                mat.SetFloat("_EnvironmentReflections", 1f);
+                mat.SetFloat("_ReceiveShadows", 1f);
+                mat.SetFloat("_Cull", 0f);
+                mat.EnableKeyword("_DOUBLESIDED_ON");
+
+                Color emissColor = new Color(baseColor.r * 0.18f, baseColor.g * 0.18f, baseColor.b * 0.18f, 1f);
+                mat.SetColor("_EmissionColor", emissColor);
+                if (baseTex != null)
+                {
+                    mat.SetTexture("_EmissionMap", baseTex);
+                    mat.SetTextureScale("_EmissionMap", texScale);
+                    mat.SetTextureOffset("_EmissionMap", texOffset);
+                }
+                mat.EnableKeyword("_EMISSION");
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
 
                 string alphaMode = GetString(matObj, "alphaMode", "OPAQUE");
                 if (alphaMode == "MASK")
@@ -272,11 +291,6 @@ public static class FMMascotBundleBuilder
                     mat.renderQueue = (int)RenderQueue.Transparent;
                 }
 
-                if (GetBool(matObj, "doubleSided", false))
-                {
-                    mat.SetFloat("_Cull", 0f);
-                }
-
                 string matPath = $"{matFolder}/Mat_mascot_{mIdx}.mat";
                 AssetDatabase.CreateAsset(mat, matPath);
                 unityMaterials.Add(AssetDatabase.LoadAssetAtPath<Material>(matPath));
@@ -287,6 +301,15 @@ public static class FMMascotBundleBuilder
         Material defaultMat = new Material(urpLit);
         defaultMat.name = "Mat_mascot_default";
         defaultMat.SetColor("_BaseColor", Color.white);
+        defaultMat.SetFloat("_Metallic", 0f);
+        defaultMat.SetFloat("_Smoothness", 0.12f);
+        defaultMat.SetFloat("_SpecularHighlights", 0f);
+        defaultMat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        defaultMat.SetFloat("_Cull", 0f);
+        defaultMat.EnableKeyword("_DOUBLESIDED_ON");
+        defaultMat.SetColor("_EmissionColor", new Color(0.18f, 0.18f, 0.18f, 1f));
+        defaultMat.EnableKeyword("_EMISSION");
+        defaultMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         AssetDatabase.CreateAsset(defaultMat, $"{matFolder}/Mat_mascot_default.mat");
         defaultMat = AssetDatabase.LoadAssetAtPath<Material>($"{matFolder}/Mat_mascot_default.mat");
 
@@ -734,24 +757,46 @@ public static class FMMascotBundleBuilder
         const string rendererPath = "Assets/Settings/FM27_URP_Renderer.asset";
         const string urpAssetPath = "Assets/Settings/FM27_URP_Asset.asset";
 
+        var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+        if (rendererData == null)
+        {
+            rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+            AssetDatabase.CreateAsset(rendererData, rendererPath);
+        }
+
+        // Enforce Forward+ rendering mode so Unity retains FORWARD_PLUS & _GlossyEnvironmentCubeMap variants for FM27 stadiums!
+        rendererData.renderingMode = RenderingMode.ForwardPlus;
+        EditorUtility.SetDirty(rendererData);
+
         var urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(urpAssetPath);
         if (urpAsset == null)
         {
-            var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
-            if (rendererData == null)
-            {
-                rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
-                AssetDatabase.CreateAsset(rendererData, rendererPath);
-            }
-
             urpAsset = UniversalRenderPipelineAsset.Create(rendererData);
-            urpAsset.supportsHDR = true;
-            urpAsset.shadowDistance = 50f;
             AssetDatabase.CreateAsset(urpAsset, urpAssetPath);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(urpAssetPath);
         }
+
+        urpAsset.supportsHDR = true;
+        urpAsset.shadowDistance = 50f;
+        urpAsset.shadowCascadeCount = 4;
+
+        // Enable FM27 lighting/probe/reflection shader features so URP does NOT strip ambient/reflection/Forward+ lighting
+        var so = new SerializedObject(urpAsset);
+        var propAddShadows = so.FindProperty("m_AdditionalLightShadowsSupported");
+        if (propAddShadows != null) propAddShadows.boolValue = true;
+        var propReflBlend = so.FindProperty("m_ReflectionProbeBlending");
+        if (propReflBlend != null) propReflBlend.boolValue = true;
+        var propReflBox = so.FindProperty("m_ReflectionProbeBoxProjection");
+        if (propReflBox != null) propReflBox.boolValue = true;
+        var propSoftShadows = so.FindProperty("m_SoftShadowsSupported");
+        if (propSoftShadows != null) propSoftShadows.boolValue = true;
+        var propFpPrefilter = so.FindProperty("m_PrefilteringModeForwardPlus");
+        if (propFpPrefilter != null) propFpPrefilter.intValue = 1;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(urpAsset);
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(urpAssetPath);
 
         GraphicsSettings.defaultRenderPipeline = urpAsset;
         QualitySettings.renderPipeline = urpAsset;
@@ -762,7 +807,7 @@ public static class FMMascotBundleBuilder
         }
         PlayerSettings.colorSpace = ColorSpace.Linear;
         AssetDatabase.SaveAssets();
-        Debug.Log($"[FMMascotBuilder] Active RenderPipeline: {GraphicsSettings.defaultRenderPipeline?.name ?? "NULL"} | ColorSpace: {PlayerSettings.colorSpace}");
+        Debug.Log($"[FMMascotBuilder] Active RenderPipeline: {GraphicsSettings.defaultRenderPipeline?.name ?? "NULL"} (RenderingMode={rendererData.renderingMode}) | ColorSpace: {PlayerSettings.colorSpace}");
     }
 
     private static void EnsureAssetFolder(string folderPath)
