@@ -469,7 +469,10 @@
                 ear.rotation.z = -s * (sp === 'squirrel' ? 0.22 : 0.35);
                 head.add(ear);
 
-                const inner = new THREE.Mesh(new THREE.SphereGeometry(earR * 0.58, 14, 10), mats.furLight);
+                const earInnerMat = cfg.earInnerColor
+                    ? new THREE.MeshStandardMaterial({ color: srgbColor(cfg.earInnerColor), roughness: 0.86 })
+                    : mats.furLight;
+                const inner = new THREE.Mesh(new THREE.SphereGeometry(earR * 0.58, 14, 10), earInnerMat);
                 inner.scale.set(sp === 'squirrel' ? 0.72 : 1.0, sp === 'squirrel' ? 1.35 : 1.0, 0.45);
                 inner.position.set(s * (rx * 0.78), 0.23 + ry * 0.78, 0.008);
                 inner.rotation.z = -s * (sp === 'squirrel' ? 0.22 : 0.35);

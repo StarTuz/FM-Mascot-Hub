@@ -1,6 +1,34 @@
-/* FM27 Danish Mascot Pack — Complete 31-Club Manifest (from Mascots_DK.zip) */
+/* FM27 Danish Mascot Pack — Complete 32-Club Studio Manifest (+ HB Køge = 33 Danish Clubs Total) */
 window.DK_CLUBS = [
     // ==================== SUPERLIGA & TOP-FLIGHT ====================
+    {
+        slug: 'brondby_nanok',
+        club: 'Brøndby IF',
+        mascot: 'Nanok the Polar Bear',
+        teamId: 496,
+        stadiumId: 830,
+        pose: 'MuscleFlex',
+        species: 'bear',
+        fur: '#f3f2ee',
+        furLight: '#faf9f5',
+        earInnerColor: '#14171e',
+        nose: '#12151c',
+        hat: 'none',
+        kitStyle: 'solid',
+        kitPrimary: '#f4cf18',
+        kitSecondary: '#103c8a',
+        kitTrim: '#103c8a',
+        sponsor: 'Arbejdernes',
+        sponsorColor: '#103c8a',
+        backName: 'NANOK',
+        backNum: '64',
+        shorts: '#103c8a',
+        shortsTrim: '#f4cf18',
+        socks: '#f3f2ee',
+        boots: '#f3f2ee',
+        pawFeet: true,
+        tail: 'bear'
+    },
     {
         slug: 'fck_leo',
         club: 'FC København',
