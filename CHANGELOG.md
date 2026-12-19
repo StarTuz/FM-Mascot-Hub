@@ -3,6 +3,18 @@
 All notable changes to **FMMascot Studio & Unity Hub** are documented in this file.
 Versioning follows [Semantic Versioning](https://semver.org/) (`VERSION` is the single source of truth read by `studio_server.py` and surfaced in `/api/health` and the Studio Hub UI).
 
+## [1.1.0] — 2026-12-18
+### Danish Mascot Pack Studio (31 Clubs + HB Køge = 32 Total) & One-Shot Unity Batch Pipeline
+- **Added 31-Club Danish Mascot Studio (`Denmark_Mascots_FM27.html`, `dk_clubs.js`, `dk_mascot_builder.js`)**:
+  - Covers the full Danish Superliga, 1st Division, and 2nd Division lineup (`FC København`, `FC Midtjylland`, `AGF`, `AaB`, `FC Nordsjælland`, `OB`, `Randers`, `Viborg`, `Silkeborg`, `Vejle`, `Lyngby`, `SønderjyskE`, `AC Horsens`, `Esbjerg`, `Kolding IF`, `Hobro`, `FC Fredericia`, `Hillerød`, `B.93`, `Næstved`, `Vendsyssel`, `Fremad Amager`, `FC Helsingør`, `AB`, `Brønshøj`, `BK Frem`, `Nykøbing`, `Skive`, `Holstebro`, `FA 2000`, `Taars-Ugilt`).
+  - 14 bespoke sculpted species modules, 2K club kits, `16/16 Rig_*`, `MinY = 0.0000m`, verified FM Team IDs, and matched `SignaturePoseType` poses (`LionRoarClaws`, `WolfHowlGladiator`, `FoalGallopPrance`, `CrocSnapChomp`, `MascotBirdWingFlap`, `BullChargeHorns`, `MuscleFlex`, `RoyalBow`).
+- **Added One-Shot Unity Batch Compiler & Previewer**:
+  - Added `BuildBatchCLI` (`BuildMascotBundle.cs`) and `PreviewBatchCLI` (`PreviewMascotBundle.cs`) to compile & 4-angle preview an entire pack of `.glb` / `.bundle` files in a single Unity Editor launch (`31/31 PASS`, `Forward+/EnvProbe: OK`).
+  - Added `POST /api/save-glb` (`studio_server.py`) and `window.getActiveBundleName()` hook (`bundle_bridge.js`) for multi-club studio support.
+- **Updated Studio Hub (`index.html`)**:
+  - Added the **🇩🇰 Danish Mascot Pack Studio** card, **Core / 🇩🇰 Denmark (31) / All** bundle library filter, and **⬇ Denmark Pack (.zip)** download button.
+- **GitHub Release Asset**: Attached `Denmark_FM27_Mascot_Pack.zip` (all 32 compiled Win64 Forward+ `.bundle`s + `denmark_mascot_mappings.json` + `INSTALL_DENMARK_PACK.txt` + `Denmark_FM27_Mascot_Pack_Showcase.png`).
+
 ## [1.0.1] — 2026-12-18
 ### FM27 Stadium Forward+ & Shadow Lighting Calibration Fix
 - **Fixed dark/shaded in-game mascot lighting** (`BuildMascotBundle.cs`, `FM27_URP_Asset`, `FM27_URP_Renderer`):

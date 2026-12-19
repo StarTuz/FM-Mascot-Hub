@@ -3,6 +3,10 @@
     'use strict';
 
     function inferBundleName() {
+        if (typeof window.getActiveBundleName === 'function') {
+            const custom = window.getActiveBundleName();
+            if (custom) return String(custom).toLowerCase();
+        }
         // Extract exact filename from page's exportGLB() if available
         if (typeof exportGLB === 'function') {
             const m = exportGLB.toString().match(/['"]([A-Za-z0-9_\-]+)\.glb['"]/);

@@ -375,6 +375,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/build-bundle":
             return self.handle_build_bundle(qs, body)
+        if parsed.path == "/api/save-glb":
+            return self.handle_save_glb(qs, body)
         if parsed.path == "/api/preview-bundle":
             return self.handle_preview_bundle(qs, body)
         if parsed.path == "/api/mappings/save":
@@ -482,6 +484,22 @@ class StudioHandler(SimpleHTTPRequestHandler):
             resp["installedFile"] = bundle_file
             resp["installedPath"] = dst
             return self.send_json(resp)
+
+    def handle_save_glb(self, qs: dict, glb_bytes: bytes):
+        if len(glb_bytes) < 20 or glb_bytes[:4] != b"glTF":
+            return self.send_json({"ok": False, "error": "Request body must be a valid binary .glb file."}, status=400)
+        bundle_name = sanitize_name((qs.get("name") or [""])[0])
+        os.makedirs(EXPORTS_DIR, exist_ok=True)
+        glb_path = os.path.join(EXPORTS_DIR, f"{bundle_name}.glb")
+        with open(glb_path, "wb") as f:
+            f.write(glb_bytes)
+        return self.send_json({
+            "ok": True,
+            "name": bundle_name,
+            "file": f"{bundle_name}.glb",
+            "size": len(glb_bytes),
+            "path": glb_path,
+        })
 
     def handle_build_bundle(self, qs: dict, glb_bytes: bytes):
         if len(glb_bytes) < 20 or glb_bytes[:4] != b"glTF":

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danish Mascot Pack (31 Clubs) — FM27 FMMascotMod 3D Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js r128 & Exporters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"></script>
+
+    <!-- Danish Pack Club Data & Shared Sculpted Builder -->
+    <script src="dk_clubs.js"></script>
+    <script src="dk_mascot_builder.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #060b16; color: #f1f5f9; overflow: hidden; margin: 0; user-select: none; }
+        .font-display { font-family: 'Chakra Petch', sans-serif; }
+        #canvas-container { width: 100vw; height: 100vh; position: absolute; inset: 0; z-index: 1; }
+        .glass-panel {
+            background: rgba(9, 15, 29, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(220, 38, 38, 0.35);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+        }
+        .pose-btn.active { background: rgba(220, 38, 38, 0.35); border-color: #f87171; color: #fff; }
+        .plugin-btn.active { background: rgba(16, 185, 129, 0.35); border-color: #34d399; color: #fff; }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+    <div id="canvas-container"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 flex flex-wrap items-center justify-between px-5 py-3 m-3 rounded-2xl glass-panel pointer-events-auto gap-3">
+        <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center shadow-lg border border-white/40 font-display font-bold text-sm text-white">
+                🇩🇰
+            </div>
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="font-display font-bold text-lg md:text-xl tracking-wide text-white uppercase">
+                        <span id="hdr-mascot-name">Leo the Lion</span> <span class="text-red-400">DK Studio</span>
+                    </h1>
+                    <span id="hdr-club-pill" class="px-2.5 py-0.5 text-[11px] font-semibold bg-red-500/20 text-red-200 border border-red-400/35 rounded-full">
+                        FC København • ID 505
+                    </span>
+                    <span id="header-rig-badge" class="px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full font-mono">
+                        Validating...
+                    </span>
+                </div>
+                <p id="hdr-subtitle" class="text-xs text-slate-400">
+                    Danish Mascot Pack (31 Clubs) • FM27 Forward+ URP Ready
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="hidden xl:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs">
+                <span><span class="text-slate-400">Verts:</span> <span id="stat-verts" class="font-mono text-sky-400">0</span></span>
+                <span><span class="text-slate-400">Tris:</span> <span id="stat-tris" class="font-mono text-amber-400">0</span></span>
+                <span><span class="text-slate-400">MinY:</span> <span id="stat-miny" class="font-mono text-emerald-400">0.000m</span></span>
+            </div>
+            <button onclick="setCameraPreset('front')" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 cursor-pointer">Front</button>
+            <button onclick="setCameraPreset('back')" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 cursor-pointer">Back</button>
+            <button onclick="setCameraPreset('face')" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 cursor-pointer">Face</button>
+            <button onclick="setCameraPreset('side')" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 cursor-pointer">Side</button>
+            <button onclick="toggleTextureModal(true)" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs font-semibold border border-amber-400/45 cursor-pointer">2K Atlas</button>
+        </div>
+    </header>
+
+    <!-- Left Sidebar -->
+    <aside class="relative z-10 w-80 max-h-[calc(100vh-110px)] overflow-y-auto m-3 p-4 rounded-2xl glass-panel flex flex-col gap-3.5 pointer-events-auto">
+        <!-- Club Selector -->
+        <div>
+            <div class="flex items-center justify-between mb-1.5">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-red-400">Danish Club Selector (31)</h2>
+                <span id="club-counter" class="text-[10px] font-mono text-slate-400">1 / 31</span>
+            </div>
+            <select id="dk-club-select" onchange="selectClubBySlug(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-medium text-white"></select>
+            <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                <button onclick="stepClub(-1)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">← Prev Club</button>
+                <button onclick="stepClub(1)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer">Next Club →</button>
+            </div>
+        </div>
+
+        <!-- Poses -->
+        <div class="pt-2 border-t border-slate-700/60">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">Poses &amp; FM27 Animations</h2>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-pose-cheer" onclick="setMascotPose('cheer')" class="pose-btn active px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs cursor-pointer">Cheer</button>
+                <button id="btn-pose-bind" onclick="setMascotPose('bind')" class="pose-btn px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs cursor-pointer">Zero-Pose</button>
+                <button id="btn-pose-walk" onclick="setMascotPose('walk')" class="plugin-btn px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs cursor-pointer">Walk</button>
+                <button id="btn-pose-goal" onclick="setMascotPose('goal')" class="plugin-btn px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs cursor-pointer">Goal Jump</button>
+            </div>
+        </div>
+
+        <!-- Rig Validator -->
+        <div class="pt-2 border-t border-slate-700/60">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">FM27 Rig Validator</h2>
+            <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] font-mono space-y-1 text-slate-300">
+                <div class="flex justify-between"><span>Rig Joints:</span><span id="val-joints" class="text-emerald-400">16/16</span></div>
+                <div class="flex justify-between"><span>Zero-Pose MinY:</span><span id="val-miny" class="text-emerald-400">0.0000m</span></div>
+                <div class="flex justify-between"><span>SignaturePose:</span><span id="val-pose" class="text-sky-300">LionRoarClaws</span></div>
+                <div class="flex justify-between"><span>Bundle Slug:</span><span id="val-slug" class="text-amber-300 truncate max-w-[140px]">dk_fck_leo</span></div>
+            </div>
+        </div>
+
+        <!-- Export Controls -->
+        <div class="pt-2 border-t border-slate-700/60 space-y-2">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Export &amp; Batch Pack</h2>
+            <button id="btn-export-glb" onclick="exportGLB()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow cursor-pointer">
+                ⬇ Export Active Zero-Pose .GLB
+            </button>
+            <button id="btn-batch-export-dk" onclick="batchExportAllDanishGlbs()" class="w-full bg-sky-700 hover:bg-sky-600 text-white font-bold py-2 px-3 rounded-xl text-xs shadow cursor-pointer border border-sky-400/40">
+                ⚡ Batch Save All 31 .GLB to exports/
+            </button>
+            <p id="export-status" class="text-[11px] text-emerald-300 hidden font-mono text-center"></p>
+            <pre id="batch-log" class="hidden max-h-36 overflow-auto bg-slate-950 border border-slate-800 rounded-lg p-2 text-[10px] font-mono text-slate-300 whitespace-pre-wrap"></pre>
+        </div>
+    </aside>
+
+    <!-- 2K Texture Atlas Modal -->
+    <div id="texture-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-2xl max-w-4xl w-full p-5 border border-red-400/40 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+                <h3 class="font-display font-bold text-lg text-white">2K Procedural Kit &amp; Plush Atlas</h3>
+                <button onclick="toggleTextureModal(false)" class="p-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4 overflow-y-auto">
+                <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    <div class="text-xs font-semibold text-sky-300 mb-2">2048×1024 Club Jersey</div>
+                    <img id="preview-tex-jersey" class="w-full rounded-lg border border-slate-700" alt="Jersey">
+                </div>
+                <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                    <div class="text-xs font-semibold text-amber-300 mb-2">512×512 Fur / Plush</div>
+                    <img id="preview-tex-plush" class="w-full rounded-lg border border-slate-700" alt="Plush">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // Scene & Renderer
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070d19);
+        const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 80);
+        camera.position.set(0.38, 1.24, 3.85);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.target.set(0, 1.00, 0);
+
+        scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x1e2c1e, 0.82));
+        const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.18);
+        keyLight.position.set(3.4, 5.8, 4.6);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xbbe0ff, 0.50);
+        fillLight.position.set(-4.0, 2.8, 2.5);
+        scene.add(fillLight);
+        const rimLight = new THREE.DirectionalLight(0xef4444, 0.40);
+        rimLight.position.set(0.4, 3.6, -4.5);
+        scene.add(rimLight);
+
+        // Isolated Pitch Disc (NEVER inside mascotRoot!)
+        const environmentGroup = new THREE.Group();
+        const pitchDisc = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.35, 2.42, 0.08, 56),
+            new THREE.MeshStandardMaterial({ color: DKMascotBuilder.srgbColor('#2f8236'), roughness: 0.92 })
+        );
+        pitchDisc.position.y = -0.04;
+        pitchDisc.receiveShadow = true;
+        environmentGroup.add(pitchDisc);
+        scene.add(environmentGroup);
+
+        // Shared globals used by bundle_bridge.js
+        let mascotRoot = null;
+        let rig = null;
+        let materials = null;
+        let applyZeroBindPose = null;
+        let activeClub = null;
+        let activeClubIndex = 0;
+        let currentPose = 'cheer';
+        let isAnimating = true;
+        const clock = new THREE.Clock();
+
+        window.getActiveBundleName = function () {
+            if (!activeClub) return 'dk_mascot_fm27_zeropose';
+            return `dk_${activeClub.slug}_fm27_zeropose`;
+        };
+
+        function populateClubSelect() {
+            const sel = document.getElementById('dk-club-select');
+            sel.innerHTML = window.DK_CLUBS.map((c, idx) =>
+                `<option value="${c.slug}">${idx + 1}. ${c.club} — ${c.mascot} (ID ${c.teamId || 'Custom'})</option>`
+            ).join('');
+        }
+
+        function disposeMascot(root) {
+            if (!root) return;
+            scene.remove(root);
+            root.traverse(obj => {
+                if (obj.isMesh) {
+                    if (obj.geometry) obj.geometry.dispose();
+                    const ms = Array.isArray(obj.material) ? obj.material : [obj.material];
+                    ms.forEach(m => {
+                        if (!m) return;
+                        if (m.map) m.map.dispose();
+                        m.dispose();
+                    });
+                }
+            });
+        }
+
+        function validateActiveMascot() {
+            applyZeroBindPose();
+            let found = 0;
+            DKMascotBuilder.REQUIRED_RIG_NODES.forEach(n => {
+                if (mascotRoot.getObjectByName(n)) found++;
+            });
+            const box = new THREE.Box3().setFromObject(mascotRoot);
+            let verts = 0, tris = 0;
+            mascotRoot.traverse(o => {
+                if (o.isMesh && o.geometry) {
+                    const p = o.geometry.attributes.position;
+                    if (p) verts += p.count;
+                    if (o.geometry.index) tris += o.geometry.index.count / 3;
+                    else if (p) tris += p.count / 3;
+                }
+            });
+            const ok = found === 16 && Math.abs(box.min.y) < 0.001 && !mascotRoot.children.includes(environmentGroup);
+            document.getElementById('stat-verts').textContent = Math.round(verts).toLocaleString();
+            document.getElementById('stat-tris').textContent = Math.round(tris).toLocaleString();
+            document.getElementById('stat-miny').textContent = `${box.min.y.toFixed(3)}m`;
+            document.getElementById('header-rig-badge').textContent = `${found}/16 Rig Nodes ${ok ? 'OK' : 'WARN'} | Y=${box.min.y.toFixed(3)}m`;
+            document.getElementById('val-joints').textContent = `${found}/16 Verified`;
+            document.getElementById('val-miny').textContent = `${box.min.y.toFixed(4)}m (H=${box.max.y.toFixed(2)}m)`;
+            return { ok, found, minY: box.min.y, maxY: box.max.y, verts: Math.round(verts), tris: Math.round(tris) };
+        }
+
+        function selectClubBySlug(slug) {
+            const idx = Math.max(0, window.DK_CLUBS.findIndex(c => c.slug === slug));
+            activeClubIndex = idx;
+            activeClub = window.DK_CLUBS[idx];
+            document.getElementById('dk-club-select').value = activeClub.slug;
+            document.getElementById('club-counter').textContent = `${idx + 1} / ${window.DK_CLUBS.length}`;
+            document.getElementById('hdr-mascot-name').textContent = activeClub.mascot;
+            document.getElementById('hdr-club-pill').textContent = `${activeClub.club} • ID ${activeClub.teamId || 'Custom DB'}`;
+            document.getElementById('hdr-subtitle').textContent = `Species: ${activeClub.species} • SignaturePose: ${activeClub.pose} • Bundle: dk_${activeClub.slug}_fm27_zeropose.bundle`;
+            document.getElementById('val-pose').textContent = activeClub.pose;
+            document.getElementById('val-slug').textContent = `dk_${activeClub.slug}`;
+
+            disposeMascot(mascotRoot);
+            const built = DKMascotBuilder.buildDanishMascot(activeClub);
+            mascotRoot = built.mascotRoot;
+            rig = built.rig;
+            materials = built.materials;
+            applyZeroBindPose = built.applyZeroBindPose;
+            scene.add(mascotRoot);
+
+            document.getElementById('preview-tex-jersey').src = built.kitCanvas.toDataURL('image/png');
+            document.getElementById('preview-tex-plush').src = built.furCanvas.toDataURL('image/png');
+
+            const stats = validateActiveMascot();
+            setMascotPose(currentPose);
+            return stats;
+        }
+
+        function stepClub(delta) {
+            const next = (activeClubIndex + delta + window.DK_CLUBS.length) % window.DK_CLUBS.length;
+            selectClubBySlug(window.DK_CLUBS[next].slug);
+        }
+
+        function setMascotPose(pose) {
+            currentPose = pose;
+            document.querySelectorAll('.pose-btn, .plugin-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`btn-pose-${pose}`);
+            if (btn) btn.classList.add('active');
+            applyPoseAtTime(clock.getElapsedTime());
+        }
+
+        function applyPoseAtTime(t) {
+            if (!rig || !applyZeroBindPose) return;
+            applyZeroBindPose();
+            const anim = isAnimating ? 1 : 0;
+            if (currentPose === 'bind') return;
+            if (currentPose === 'cheer') {
+                rig.pelvis.position.y = 0.84 + Math.sin(t * 2.6) * 0.015 * anim;
+                rig.head.rotation.y = Math.sin(t * 1.4) * 0.08 * anim;
+                rig.leftShoulder.rotation.set(-0.2, 0, 0.72 + Math.sin(t * 3.0) * 0.08 * anim);
+                rig.rightShoulder.rotation.set(-0.2, 0, -0.72 - Math.sin(t * 3.0) * 0.08 * anim);
+            } else if (currentPose === 'walk') {
+                const s = Math.sin(t * 5.0 * anim);
+                rig.pelvis.position.y = 0.84 + Math.abs(s) * 0.04;
+                rig.leftHip.rotation.x = s * 0.42;
+                rig.rightHip.rotation.x = -s * 0.42;
+                rig.leftShoulder.rotation.x = -s * 0.40;
+                rig.rightShoulder.rotation.x = s * 0.40;
+            } else if (currentPose === 'goal') {
+                const j = Math.abs(Math.sin(t * 5.2)) * anim;
+                rig.pelvis.position.y = 0.84 + j * 0.28;
+                rig.leftShoulder.rotation.z = 2.15;
+                rig.rightShoulder.rotation.z = -2.15;
+            }
+        }
+
+        function setCameraPreset(preset) {
+            const p = {
+                front: { pos: [0.38, 1.24, 3.85], target: [0, 1.00, 0] },
+                back:  { pos: [-0.40, 1.24, -3.85], target: [0, 1.00, 0] },
+                face:  { pos: [0.32, 1.68, 1.32], target: [0, 1.66, 0.05] },
+                side:  { pos: [3.35, 1.20, 0.25], target: [0, 1.00, 0] }
+            }[preset] || { pos: [0.38, 1.24, 3.85], target: [0, 1.00, 0] };
+            camera.position.set(...p.pos);
+            controls.target.set(...p.target);
+        }
+
+        function toggleTextureModal(show) {
+            const m = document.getElementById('texture-modal');
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+        }
+
+        function compileCurrentZeroPoseGlb() {
+            return new Promise((resolve, reject) => {
+                const savedPose = currentPose;
+                const savedAnim = isAnimating;
+                isAnimating = false;
+                applyZeroBindPose();
+
+                const savedBumpMaps = new Map();
+                Object.values(materials).forEach(mat => {
+                    if (mat && mat.bumpMap) {
+                        savedBumpMaps.set(mat, mat.bumpMap);
+                        mat.bumpMap = null;
+                        mat.needsUpdate = true;
+                    }
+                });
+
+                setTimeout(() => {
+                    try {
+                        new THREE.GLTFExporter().parse(
+                            mascotRoot,
+                            result => {
+                                savedBumpMaps.forEach((b, m) => { m.bumpMap = b; m.needsUpdate = true; });
+                                isAnimating = savedAnim;
+                                setMascotPose(savedPose);
+                                resolve(result);
+                            },
+                            { binary: true }
+                        );
+                    } catch (err) {
+                        savedBumpMaps.forEach((b, m) => { m.bumpMap = b; m.needsUpdate = true; });
+                        isAnimating = savedAnim;
+                        setMascotPose(savedPose);
+                        reject(err);
+                    }
+                }, 25);
+            });
+        }
+
+        async function exportGLB() {
+            const status = document.getElementById('export-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Exporting Zero-Pose .GLB...';
+            const buf = await compileCurrentZeroPoseGlb();
+            const fn = `${window.getActiveBundleName()}.glb`;
+            const url = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fn;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            status.textContent = `✓ Downloaded ${fn}`;
+        }
+
+        async function batchExportAllDanishGlbs() {
+            const logEl = document.getElementById('batch-log');
+            const statusEl = document.getElementById('export-status');
+            const btn = document.getElementById('btn-batch-export-dk');
+            logEl.classList.remove('hidden');
+            statusEl.classList.remove('hidden');
+            btn.disabled = true;
+            logEl.textContent = '';
+
+            let okCount = 0;
+            const total = window.DK_CLUBS.length;
+            window.__DK_BATCH_DONE = false;
+            window.__DK_BATCH_RESULT = { ok: 0, fail: 0, errors: [] };
+
+            for (let i = 0; i < total; i++) {
+                const c = window.DK_CLUBS[i];
+                const stem = `dk_${c.slug}_fm27_zeropose`;
+                statusEl.textContent = `[${i + 1}/${total}] Exporting ${stem}.glb...`;
+                try {
+                    const stats = selectClubBySlug(c.slug);
+                    if (!stats.ok) throw new Error(`Rig validation failed: ${stats.found}/16 minY=${stats.minY}`);
+                    const buf = await compileCurrentZeroPoseGlb();
+                    const res = await fetch(`/api/save-glb?name=${encodeURIComponent(stem)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/octet-stream' },
+                        body: buf
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                    okCount++;
+                    logEl.textContent += `✓ [${i + 1}/${total}] ${stem}.glb (${(buf.byteLength / 1024).toFixed(0)} KB, ${stats.found}/16, Y=${stats.minY.toFixed(3)}m)\n`;
+                    logEl.scrollTop = logEl.scrollHeight;
+                } catch (err) {
+                    window.__DK_BATCH_RESULT.fail++;
+                    window.__DK_BATCH_RESULT.errors.push(`${stem}: ${err.message}`);
+                    logEl.textContent += `✗ [${i + 1}/${total}] ${stem}: ${err.message}\n`;
+                }
+            }
+
+            window.__DK_BATCH_RESULT.ok = okCount;
+            window.__DK_BATCH_DONE = true;
+            statusEl.textContent = `✓ Batch Export Complete: ${okCount}/${total} GLBs saved to exports/`;
+            btn.disabled = false;
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        populateClubSelect();
+        const urlParams = new URLSearchParams(window.location.search);
+        selectClubBySlug(urlParams.get('club') || window.DK_CLUBS[0].slug);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (isAnimating) applyPoseAtTime(clock.getElapsedTime());
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        if (urlParams.get('batch') === '1') {
+            setTimeout(() => batchExportAllDanishGlbs(), 400);
+        }
+    </script>
+    <script src="bundle_bridge.js"></script>
+</body>
+</html>

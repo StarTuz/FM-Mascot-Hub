@@ -75,6 +75,77 @@ public static class FMMascotBundleBuilder
         }
     }
 
+    /// <summary>
+    /// Compiles all .glb files matching -prefix (default "dk_") in -glbDir into Win64 Forward+ URP .bundle files
+    /// in a single Unity Editor launch!
+    /// </summary>
+    public static void BuildBatchCLI()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string glbDir = GetArg(args, "-glbDir");
+        string outDir = GetArg(args, "-outDir");
+        string prefix = GetArg(args, "-prefix") ?? "dk_";
+
+        if (string.IsNullOrEmpty(glbDir) || !Directory.Exists(glbDir))
+        {
+            Debug.LogError($"[FMMascotBatch] Missing or invalid -glbDir: {glbDir}");
+            EditorApplication.Exit(1);
+            return;
+        }
+        if (string.IsNullOrEmpty(outDir))
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../bundles"));
+
+        try
+        {
+            EnsureUrpActive();
+            string[] glbs = Directory.GetFiles(glbDir, "*.glb");
+            Array.Sort(glbs, StringComparer.OrdinalIgnoreCase);
+
+            var builds = new List<AssetBundleBuild>();
+            int builtPrefabs = 0;
+            foreach (string glbPath in glbs)
+            {
+                string stem = Path.GetFileNameWithoutExtension(glbPath).ToLowerInvariant();
+                if (!string.IsNullOrEmpty(prefix) && !stem.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string prefabPath = ImportGlbToPrefab(glbPath, stem);
+                string bundleFileName = $"{SanitizeName(stem)}.bundle";
+                builds.Add(new AssetBundleBuild
+                {
+                    assetBundleName = bundleFileName,
+                    assetNames = new[] { prefabPath }
+                });
+                builtPrefabs++;
+                Debug.Log($"[FMMascotBatch] [{builtPrefabs}] Prefab ready -> {bundleFileName}");
+            }
+
+            if (builds.Count == 0)
+                throw new Exception($"No .glb files matching prefix '{prefix}' found in {glbDir}");
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Directory.CreateDirectory(outDir);
+
+            AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
+                outDir,
+                builds.ToArray(),
+                BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.ForceRebuildAssetBundle,
+                BuildTarget.StandaloneWindows64
+            );
+            if (manifest == null)
+                throw new Exception("BuildPipeline.BuildAssetBundles returned null!");
+
+            Debug.Log($"[FMMascotBatch] SUCCESS! Compiled {builds.Count} Win64 Forward+ URP .bundle files into '{outDir}'.");
+            EditorApplication.Exit(0);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("[FMMascotBatch] FAILED: " + ex);
+            EditorApplication.Exit(2);
+        }
+    }
+
     private static string GetArg(string[] args, string name)
     {
         for (int i = 0; i < args.Length - 1; i++)
@@ -85,6 +156,39 @@ public static class FMMascotBundleBuilder
     }
 
     public static void BuildBundle(string glbPath, string outDir, string bundleNameLower)
+    {
+        EnsureUrpActive();
+        string safeLower = SanitizeName(bundleNameLower);
+        string prefabPath = ImportGlbToPrefab(glbPath, safeLower);
+
+        // 7. Compile Windows64 LZ4HC AssetBundle (.bundle)
+        Directory.CreateDirectory(outDir);
+        string bundleFileName = $"{safeLower}.bundle";
+        var build = new AssetBundleBuild
+        {
+            assetBundleName = bundleFileName,
+            assetNames = new[] { prefabPath }
+        };
+
+        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
+            outDir,
+            new[] { build },
+            BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.ForceRebuildAssetBundle,
+            BuildTarget.StandaloneWindows64
+        );
+
+        if (manifest == null)
+            throw new Exception("BuildPipeline.BuildAssetBundles returned null!");
+
+        string finalBundlePath = Path.Combine(outDir, bundleFileName);
+        if (!File.Exists(finalBundlePath))
+            throw new Exception($"Expected bundle was not written: {finalBundlePath}");
+
+        long bytes = new FileInfo(finalBundlePath).Length;
+        Debug.Log($"[FMMascotBuilder] Built '{finalBundlePath}' ({bytes:N0} bytes) | Prefab: {prefabPath}");
+    }
+
+    public static string ImportGlbToPrefab(string glbPath, string bundleNameLower)
     {
         if (!File.Exists(glbPath))
             throw new FileNotFoundException("GLB file not found", glbPath);
@@ -98,9 +202,6 @@ public static class FMMascotBundleBuilder
         string prefabPath = $"{genFolder}/{safeLower}.prefab";
 
         Debug.Log($"[FMMascotBuilder] Building '{safeLower}.bundle' from '{glbPath}'...");
-
-        // Ensure URP is the active render pipeline so Unity does NOT strip UniversalForward / ForwardLit shader variants!
-        EnsureUrpActive();
 
         // Ensure clean output folders inside Unity project
         if (AssetDatabase.IsValidFolder(genFolder))
@@ -531,32 +632,7 @@ public static class FMMascotBundleBuilder
         UnityEngine.Object.DestroyImmediate(prefabRoot);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-
-        // 7. Compile Windows64 LZ4HC AssetBundle (.bundle)
-        Directory.CreateDirectory(outDir);
-        string bundleFileName = $"{safeLower}.bundle";
-        var build = new AssetBundleBuild
-        {
-            assetBundleName = bundleFileName,
-            assetNames = new[] { prefabPath }
-        };
-
-        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
-            outDir,
-            new[] { build },
-            BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.ForceRebuildAssetBundle,
-            BuildTarget.StandaloneWindows64
-        );
-
-        if (manifest == null)
-            throw new Exception("BuildPipeline.BuildAssetBundles returned null!");
-
-        string finalBundlePath = Path.Combine(outDir, bundleFileName);
-        if (!File.Exists(finalBundlePath))
-            throw new Exception($"Expected bundle was not written: {finalBundlePath}");
-
-        long bytes = new FileInfo(finalBundlePath).Length;
-        Debug.Log($"[FMMascotBuilder] Built '{finalBundlePath}' ({bytes:N0} bytes) | Prefab: {prefabPath}");
+        return prefabPath;
     }
 
     private static void ApplyGltfTransformToUnity(Transform tr, Dictionary<string, object> nObj)

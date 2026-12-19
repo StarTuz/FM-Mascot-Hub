@@ -1,6 +1,6 @@
 # FMMascot — Custom 3D Club Mascots & Local Unity Pipeline for FM26 / FM27 (`FMMascotMod`)
 
-**Version:** `v1.0.1` (see [`VERSION`](./VERSION) and [`CHANGELOG.md`](./CHANGELOG.md))
+**Version:** `v1.1.0` (see [`VERSION`](./VERSION) and [`CHANGELOG.md`](./CHANGELOG.md))
 
 End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilation, 4-angle runtime visual verification, and FM27 `mascot_mappings.json` management toolkit built for the Football Manager (`FM26` / `FM27`) **[FMMascotMod – Over 50 Living 3D Club Mascots for FM27 & FM26!](https://sortitoutsi.net/content/78459/fmmascotmod-over-50-living-3d-club-mascots)** BepInEx plugin (by Joni9).
 
@@ -9,6 +9,7 @@ End-to-end 3D mascot authoring, local Unity `6000.0.51f1` URP `.bundle` compilat
 - **Southend United Women** (Club ID `2000370335`): **Rocksea the Seal** — verified in-game in FM27
 - **Stade Brestois 29** (Club ID `2061`): **Zef le Pirate** (with double-sided `SB29` flag prop & `FlagWaveLeft`) — verified in-game in FM27
 - **HB Køge** (Club ID `27035536`): **Svanen Svante** (black & sky-blue striped `KØGE·LIV` kit, tall swan neck, splayed 5-feather wing-hands, `MascotBirdWingFlap`) — verified in-game in FM27
+- **🇩🇰 Danish Mascot Pack (31 Additional Clubs — 32 Danish Clubs Total)**: Interactive multi-club studio ([`Denmark_Mascots_FM27.html`](./Denmark_Mascots_FM27.html)) covering Superliga, 1st & 2nd Division clubs (`FCK`, `FCM`, `AGF`, `AaB`, `FCN`, `OB`, `Randers`, `Viborg`, `Silkeborg`, `Vejle`, `Lyngby`, `SønderjyskE`, `Horsens`, `Esbjerg`, `Kolding`, `Hobro`, `Fredericia`, `Hillerød`, `B.93`, `Næstved`, `Vendsyssel`, `Fremad Amager`, `Helsingør`, `AB`, `Brønshøj`, `BK Frem`, `Nykøbing`, `Skive`, `Holstebro`, `FA 2000`, `Taars-Ugilt`) — all 31 compiled & verified in Unity `6000.0.51f1` Forward+ URP. Pre-compiled **`Denmark_FM27_Mascot_Pack.zip`** is available on the [Releases](https://github.com/StarTuz/FM-Mascot-Hub/releases) page!
 - **External Community `.glb` Support**: Build, verify, preview, download, and map any community `.glb` directly in the browser or CLI (e.g. `kiwikickers_mascot_kiwi_fm27_zeropose.bundle`).
 
 ---
@@ -59,6 +60,7 @@ External Community .glb ───────┘         │
 | [`Rocksea_The_Seal_FM27.html`](./Rocksea_The_Seal_FM27.html) | 128 KB | Southend United Women (`2000370335`) | 3D studio & `.GLB`/`.OBJ`/`.bundle` exporter for **Rocksea the Seal** (`45,320` verts, `72,588` tris, height `1.97m`). |
 | [`Zef_Le_Pirate_FM27.html`](./Zef_Le_Pirate_FM27.html) | 123 KB | Stade Brestois 29 (`2061`) | 3D studio & `.GLB`/`.OBJ`/`.bundle` exporter for **Zef le Pirate** + `Prop_SB29_Flag` (`48,401` verts, `79,620` tris, body `1.94m`). |
 | [`Svanen_Svante_FM27.html`](./Svanen_Svante_FM27.html) | 91 KB | HB Køge (`27035536`) | 3D studio & `.GLB`/`.OBJ`/`.bundle` exporter for **Svanen Svante** (`45,734` verts, `50,380` tris, height `1.98m`, `MascotBirdWingFlap`). |
+| [`Denmark_Mascots_FM27.html`](./Denmark_Mascots_FM27.html), [`dk_clubs.js`](./dk_clubs.js) & [`dk_mascot_builder.js`](./dk_mascot_builder.js) | 71 KB | 31 Danish Clubs | Modular 31-club Danish Mascot Pack studio with 14 bespoke sculpted species, 2K club kits, and 1-click batch Zero-Pose `.GLB` exporter. |
 | [`Mascot-Prompt-File.html`](./Mascot-Prompt-File.html) | 113 KB | Chemnitzer FC (Template) | Original "Malik" reference studio establishing the CDN setup, 2K canvas textures, `Rig_*` hierarchy, and Unity-clean `exportGLB()` pattern. |
 | [`studio_server.py`](./studio_server.py) | 25 KB | All Clubs | Local HTTP server (`127.0.0.1:8765`) serving studios + Unity build/preview APIs + FM27 `mascot_mappings.json` read/write/install APIs. |
 | [`index.html`](./index.html) | 62 KB | All Clubs | **FMMascot Studio & Unity Hub**: links all 4 studios, `.bundle` library with 4-angle thumbnails, external `.glb` builder, and full **FM27 Mascot Mapping Manager**. |
@@ -69,7 +71,7 @@ External Community .glb ───────┘         │
 | [`UnityMascotBuilder/`](./UnityMascotBuilder/Assets/Editor/) | Unity 6 URP | All Clubs | Headless Unity `6000.0.51f1` project (`com.unity.render-pipelines.universal: 17.0.4`) containing `BuildMascotBundle.cs` (37 KB), `PreviewMascotBundle.cs` (17 KB), and `compat_lib/libxml2.so.2`. |
 | [`bundles/`](./bundles/) | 18 MB | Output | Compiled `.bundle` files, `.manifest` files, Unity build/preview logs, and `*_unity_preview.png` 4-angle sheets. |
 | [`exports/`](./exports/) | Staging | Output | Intermediate Zero-Pose `.glb` files uploaded from browser studios or external uploads before Unity compilation. |
-| [`VERSION`](./VERSION) & [`CHANGELOG.md`](./CHANGELOG.md) | Release | `v1.0.1` | Single-source-of-truth SemVer version read by `studio_server.py` (`/api/health` + Hub badge) and release history. |
+| [`VERSION`](./VERSION) & [`CHANGELOG.md`](./CHANGELOG.md) | Release | `v1.1.0` | Single-source-of-truth SemVer version read by `studio_server.py` (`/api/health` + Hub badge) and release history. |
 
 All HTML studios are self-contained single-file apps loading **Tailwind CSS** (`cdn.tailwindcss.com`), **Google Fonts** (`Inter`, `Chakra Petch`), and **Three.js `r128`** (`three.min.js`, `OrbitControls.js`, `GLTFExporter.js`, `OBJExporter.js`), plus `<script src="bundle_bridge.js"></script>`.
 

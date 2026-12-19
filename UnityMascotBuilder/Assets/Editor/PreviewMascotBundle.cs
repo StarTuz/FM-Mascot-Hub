@@ -122,6 +122,57 @@ public static class FMMascotBundlePreviewer
         }
     }
 
+    public static void PreviewBatchCLI()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string bundleDir = GetArg(args, "-bundleDir");
+        string prefix = GetArg(args, "-prefix") ?? "dk_";
+        if (string.IsNullOrEmpty(bundleDir) || !Directory.Exists(bundleDir))
+        {
+            Debug.LogError($"[FMMascotPreviewBatch] Missing or invalid -bundleDir: {bundleDir}");
+            EditorApplication.Exit(1);
+            return;
+        }
+        try
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            EnsureUrpReady();
+            string[] files = Directory.GetFiles(bundleDir, "*.bundle");
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+            int okCount = 0;
+            int failCount = 0;
+            foreach (string bp in files)
+            {
+                string stem = Path.GetFileNameWithoutExtension(bp);
+                if (!string.IsNullOrEmpty(prefix) && !stem.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string outPng = Path.Combine(bundleDir, $"{stem}_unity_preview.png");
+                AssetBundle.UnloadAllAssetBundles(true);
+                AssetBundle b = AssetBundle.LoadFromFile(bp);
+                if (b == null)
+                {
+                    Debug.LogError($"[FMMascotPreviewBatch] Failed to load: {bp}");
+                    failCount++;
+                    continue;
+                }
+                GameObject stage = BuildPreviewStage(b, bp, out Bounds bounds, out bool auditOk);
+                RenderFourAngleContactSheet(bounds, outPng);
+                UnityEngine.Object.DestroyImmediate(stage);
+                b.Unload(true);
+                if (auditOk) okCount++; else failCount++;
+                Debug.Log($"[FMMascotPreviewBatch] {stem} -> {(auditOk ? "PASS" : "WARN")}");
+            }
+            Debug.Log($"[FMMascotPreviewBatch] COMPLETE: PASS={okCount} FAIL={failCount}");
+            EditorApplication.Exit(failCount == 0 ? 0 : 3);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("[FMMascotPreviewBatch] FAILED: " + ex);
+            EditorApplication.Exit(2);
+        }
+    }
+
     private static GameObject BuildPreviewStage(AssetBundle bundle, string bundlePath, out Bounds bounds, out bool auditOk)
     {
         string[] assetNames = bundle.GetAllAssetNames();
